@@ -1,0 +1,52 @@
+# Star Citizen Controller
+
+Tableau de bord communautaire non officiel pour la télémétrie de Star Citizen. Ce projet n'est pas affilié à Cloud Imperium Games.
+
+## Démarrage
+
+Installer Node.js 20.19 ou une version compatible avec Nuxt, puis :
+
+```sh
+npm install
+npm run dev
+```
+
+Ouvrir l'adresse locale affichée par Nuxt, généralement `http://127.0.0.1:3000`. Démarrer le jeu et entrer dans l'univers, puis activer **Game Telemetry** dans **Options > Comms, FOIP, VR & Head Tracking**. Copier **Game Telemetry Passphrase** depuis ce même écran.
+
+### Avec Docker
+
+```sh
+docker compose up --build
+```
+
+Ouvrir `http://127.0.0.1:3000`. Compose publie le port uniquement sur l’interface de boucle locale de la machine.
+
+L'adresse par défaut est `127.0.0.1:2942` ; seules les adresses `127.0.0.1` sont acceptées. Saisir la phrase secrète et cliquer sur **Se connecter**. Le flux gRPC reste ouvert jusqu'à la déconnexion ou la fermeture de l'onglet. Les valeurs sont mises à jour en direct ; un tiret indique une donnée non disponible. Certaines données ne sont présentes qu'en jeu, dans un véhicule ou lorsqu'un contrat est suivi. Pour les FPS et la latence, activer également **Game Telemetry Debug Info** dans le jeu.
+
+Après connexion, le panneau disparaît automatiquement. **Connexion**, à côté de l'état dans l'en-tête, permet de le rouvrir et d'accéder à **Se déconnecter**.
+
+Après F5, l'onglet rétablit le flux et la section ouverte automatiquement. Cette reconnexion ouvre un nouveau flux : le jeu doit toujours être accessible et la phrase secrète valide. En cas d'erreur temporaire au démarrage, deux nouvelles tentatives sont effectuées. Si le flux échoue, la session reste disponible pour un nouvel essai après F5 ; le message affiché indique la cause. **Se déconnecter** ou **Oublier la phrase secrète** annule la reconnexion automatique.
+
+La reconnexion après F5 conserve l'adresse et la phrase secrète en clair dans le stockage de session de l'onglet, même si la case de mémorisation est décochée. La case **Mémoriser sur cet appareil** enregistre en plus la phrase secrète en clair dans le stockage local du navigateur pour les prochaines visites. Ces données sont accessibles aux personnes et extensions ayant accès à ce profil ; ne pas utiliser cette fonction sur un ordinateur partagé. Pour supprimer la phrase secrète, utiliser **Oublier la phrase secrète**. La phrase secrète est transmise au serveur Nuxt local puis au jeu, mais n'est pas enregistrée par le serveur.
+
+## Actions et personnalisation
+
+L'onglet **Télémétrie** affiche les modules partie, joueur, signes vitaux, environnement, véhicule, contrat, performances, armement, tourelle, retour de force et événements. Chaque carte indique la condition générale et si ses données sont présentes dans la dernière trame ; le filtre permet d'afficher tous les modules, seulement les modules disponibles ou ceux en attente. La présence effective dépend des données transmises par le jeu, et non uniquement de la position du joueur. Les événements ponctuels sont conservés dans un historique local des 20 derniers événements pendant la connexion.
+
+Les cartes de synthèse proposent **Toutes les données du module** pour consulter les champs supplémentaires reçus du SDK. Les autres cartes affichent directement ces champs. Les valeurs techniques, notamment les codes numériques d'état, sont les valeurs brutes du SDK ; les champs optionnels absents ne sont pas inventés.
+
+L'onglet **Actions** charge les actions disponibles auprès du jeu et les regroupe par catégorie. Cliquer sur une catégorie permet de la replier ou de l'ouvrir ; son état est conservé dans le navigateur, y compris pendant une recherche. Les actions connues ont un libellé français ; les autres affichent une version lisible de leur nom. L'identifiant gRPC reste visible et la recherche accepte les deux. Activer **Game Telemetry Actions** dans les options du jeu pour les déclencher. Chaque bouton nécessite un clic explicite ; pour les actions compatibles, une durée de maintien entre 0 et 10 000 ms peut être indiquée. Le résultat ou refus du jeu est affiché sous l'action. **Actualiser** recharge la liste.
+
+Dans chaque onglet, **Personnaliser** permet de glisser les cartes, de les déplacer avec les flèches et de les afficher ou masquer. Une action peut être déplacée vers une autre catégorie en la glissant sur une carte ou sur le titre de la catégorie, même repliée. Ce classement est local et ne modifie pas la catégorie du jeu ; le bouton **Rétablir la catégorie** annule ce déplacement. Les valeurs de télémétrie peuvent également être réorganisées ou masquées à l'intérieur de leur carte. Les préférences sont conservées dans le navigateur.
+
+Le service gRPC du jeu n'est pas chiffré. Ne pas exposer cette application ou le service de télémétrie sur le réseau. L'application doit rester accessible uniquement sur `127.0.0.1`.
+
+Le décodeur utilise le schéma de télémétrie SDK v1 ; les schémas peuvent changer avec le jeu. Voir la [documentation du service](https://github.com/cig-oss/starcitizen-sdk/blob/main/docs/telemetry-service.md) et les [conditions du SDK](https://github.com/cig-oss/starcitizen-sdk/blob/main/LICENSE).
+
+## Vérification
+
+```sh
+npm test
+npm run lint
+npm run build
+```

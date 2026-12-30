@@ -1,0 +1,303 @@
+{
+  "header": {
+    "sequence": "23955",
+    "gameTimeUnixMs": "1798008758337"
+  },
+  "vehicle": {
+    "state": {
+      "name": "Origin M80",
+      "className": "ORIG_m80",
+      "manufacturer": "Origin Jumpworks",
+      "type": 1,
+      "lightsEnabled": false,
+      "doors": {
+        "openState": 1,
+        "lockState": 1
+      },
+      "annunciators": {
+        "pwr": 1,
+        "wpn": 1,
+        "thr": 2,
+        "shld": 1,
+        "cool": 2,
+        "qdrv": 2,
+        "radr": 1,
+        "prox": 1,
+        "hit": 1,
+        "misl": 1
+      },
+      "flight": {
+        "state": {
+          "isLanded": true,
+          "gear": 3
+        },
+        "settings": {
+          "ifcsCoupled": {
+            "enabled": true,
+            "active": true
+          },
+          "ifcsEsp": {
+            "enabled": true,
+            "active": false
+          },
+          "ifcsGravityCompensation": {
+            "enabled": true,
+            "active": true
+          },
+          "ifcsGSafe": {
+            "enabled": true,
+            "active": false
+          },
+          "ifcsCruiseMode": {
+            "enabled": false,
+            "active": false
+          },
+          "ifcsSpacebreakEnablesBoost": true,
+          "ifcsSpeedLimiter": {
+            "enabled": true,
+            "active": true
+          },
+          "ifcsProximityAssist": {
+            "enabled": true,
+            "active": false
+          },
+          "ifcsProximityAssistLanding": {
+            "enabled": true,
+            "active": false
+          },
+          "ifcsStability": {
+            "enabled": true,
+            "active": true
+          },
+          "ifcsCore": {
+            "enabled": true,
+            "active": true
+          },
+          "advancedHudEnabledScm": false,
+          "advancedHudEnabledNav": false,
+          "advancedHudLabels": true,
+          "coursePrediction": true,
+          "ifcsWindCompensation": {
+            "enabled": true,
+            "active": true
+          },
+          "ifcsGSafeDisabledByBoost": true,
+          "ifcsCommandBehaviour": {
+            "enabled": true,
+            "active": true
+          },
+          "flightLightAmplification": false
+        },
+        "instruments": {
+          "speed": 6.318018677120563e-7,
+          "hydrogenFuel": 0,
+          "gMeter": {
+            "current": 0,
+            "max": 1.0003416538238525
+          },
+          "boost": {
+            "engaged": false,
+            "output": 0,
+            "reserves": 1,
+            "critical": false
+          },
+          "radarAltitude": 3.630129814147949,
+          "verticalSpeedIndicator": 6.318018677120563e-7,
+          "atmosphericDensity": 1.1999913454055786,
+          "heading": 269.9999694824219
+        }
+      },
+      "power": {
+        "powerplants": true,
+        "engines": false,
+        "weapons": true,
+        "coolers": true,
+        "lifeSupport": true,
+        "gravityGenerators": false,
+        "sensors": true,
+        "shieldGenerators": true,
+        "shieldEmitters": true
+      },
+      "shields": {
+        "faces": [1],
+        "level": 1
+      },
+      "masterMode": {
+        "mode": 2,
+        "spooled": true
+      },
+      "quantumTravel": {
+        "state": 4,
+        "spoolRatio": 1,
+        "calibrationRatio": 1,
+        "destination": null,
+        "etaSeconds": 265.5519104003906,
+        "remainingDistanceM": 56636904647.58918
+      },
+      "health": 1
+    }
+  },
+  "weapons": {
+    "weapons": [
+      {
+        "name": "ESPR_BallisticCannon_S5_1008042359392",
+        "isPowered": true,
+        "readyToFire": true,
+        "containedInPreset": true
+      },
+      {
+        "name": "ESPR_BallisticCannon_S5_1008042359346",
+        "isPowered": true,
+        "readyToFire": true,
+        "containedInPreset": true
+      },
+      {
+        "name": "BEHR_BallisticCannon_S4_1008042359422",
+        "isPowered": true,
+        "readyToFire": true,
+        "containedInPreset": true
+      },
+      {
+        "name": "BEHR_BallisticCannon_S4_1008042359425",
+        "isPowered": true,
+        "readyToFire": true,
+        "containedInPreset": true
+      }
+    ],
+    "countermeasures": [
+      {
+        "type": 1,
+        "amount": 48
+      },
+      {
+        "type": 2,
+        "amount": 5
+      }
+    ],
+    "settings": {
+      "fallbackConvergenceDistance": false,
+      "magnifiedUi": true,
+      "precisionLines": true,
+      "staggeredFire": true,
+      "useLagPips": false,
+      "useSinglePips": false,
+      "useFadingPips": false,
+      "gimbalsLocked": false
+    },
+    "presetIndex": 0,
+    "presetName": ""
+  },
+  "events": null,
+  "actor": {
+    "vitals": {
+      "health": {
+        "current": 100,
+        "max": 100
+      },
+      "oxygen": {
+        "current": 1,
+        "max": 1
+      },
+      "hunger": {
+        "current": 100,
+        "max": 100
+      },
+      "thirst": {
+        "current": 84.76848602294922,
+        "max": 100
+      },
+      "bodyTemperature": {
+        "current": 36.5,
+        "max": 100
+      },
+      "heartRate": 60.629737854003906,
+      "gravity": 1.0003416538238525,
+      "pressure": 1,
+      "intoxicationLevel": 0
+    },
+    "state": {
+      "locomotion": 3,
+      "crewRole": 1,
+      "seatName": "Orig_m80_Seat_Pilot_1008042359378",
+      "uecBalance": "4589068",
+      "location": {
+        "hierarchy": [
+          {
+            "id": "StantonSolarSystem",
+            "displayName": "Stanton System"
+          },
+          {
+            "id": "StantonStar",
+            "displayName": "Stanton"
+          },
+          {
+            "id": "Stanton1",
+            "displayName": "Hurston"
+          },
+          {
+            "id": "RR_HUR_LEO",
+            "displayName": "Everus Harbor"
+          }
+        ],
+        "jurisdiction": {
+          "id": "HurstonDynamics",
+          "displayName": "Hurston Dynamics"
+        },
+        "armisticeZone": false
+      },
+      "trackedContract": {
+        "revision": 2,
+        "details": {
+          "contractId": "a8c59da0-bae0-465c-8719-30680681e7b8",
+          "title": "Long Distance Covalex Delivery Stanton [100 Rep]",
+          "giverName": "Covalex Independent Contractors",
+          "currentObjective": {
+            "text": "Deliver Agricultural Supplies To ARC-L3 Modern Express Station"
+          },
+          "objectivesCompleted": 0,
+          "objectivesTotal": 8
+        }
+      },
+      "crimeStat": 0,
+      "playerName": "DarkRodFR",
+      "operatorMode": 3
+    },
+    "environment": {
+      "externalTemperature": 20.9999942779541,
+      "ambientRadiationRate": 0,
+      "breathableAtmosphere": true
+    }
+  },
+  "forceFeedback": null,
+  "turret": null,
+  "game": {
+    "state": 3,
+    "menuOpen": false,
+    "gameMode": "SC_Default",
+    "debug": {
+      "fps": 69.9452896118164,
+      "frameTimeMs": 14.29688835144043,
+      "mainThreadMs": 10.266887664794922,
+      "renderThreadMs": 4.094315528869629,
+      "vram": {
+        "usedMb": 8752,
+        "budgetMb": 15227
+      },
+      "network": {
+        "pingMs": 22.85379981994629,
+        "packetLossPercent": 0,
+        "bitsPerSecondIn": 583547,
+        "bitsPerSecondOut": 171190
+      },
+      "server": {
+        "fps": 20.653135299682617,
+        "minFrameTimeMs": 46.68349838256836,
+        "maxFrameTimeMs": 51.29159927368164,
+        "hitchCount": 0
+      },
+      "universeTimeUnixMs": "32246874948908",
+      "gpuMs": 11.113707542419434,
+      "shardId": "pub_euw1b_13459838_130"
+    }
+  }
+}
