@@ -263,46 +263,55 @@ onBeforeUnmount(() => {
   gap: 0.75rem;
   padding: 1rem;
 }
+
 .bar {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
 }
+
 .bar input {
   flex: 1 1 12rem;
 }
+
 input,
 button {
   font: inherit;
   min-height: 2.75rem;
   padding: 0.5rem 0.75rem;
 }
+
 .status {
   margin: 0;
   min-height: 1.5rem;
 }
+
 summary {
   cursor: pointer;
   padding: 0.5rem 0;
   font-weight: 600;
 }
+
 .grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
   gap: 0.5rem;
 }
+
 pre {
-  overflow: auto;
   max-height: 24rem;
 }
+
 .grid button {
   user-select: none;
   -webkit-touch-callout: none;
   overflow-wrap: anywhere;
 }
+
 .grid button.hold {
   touch-action: pan-y;
 }
+
 .grid button.active {
   outline: 3px solid currentColor;
 }

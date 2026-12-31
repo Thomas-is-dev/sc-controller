@@ -160,9 +160,8 @@ const profileTerms: Record<UserProfile, string[]> = {
     'v_open_all_doors',
     'v_toggle_all_doorlocks',
     'v_toggle_all_doors',
-    'v_toggle_all_portlocks',
     'v_unlock_all_doors',
-    'v_unlock_all_ports',
+    'v_toggle_all_portlocks',
     'v_eject',
     'v_emergency_exit',
     'v_self_destruct',
@@ -192,15 +191,18 @@ const profileTerms: Record<UserProfile, string[]> = {
   ],
   mining: [
     'v_set_mining_mode',
+    'v_set_guns_mode',
     'v_toggle_mining_laser_type',
     'v_mining_use_consumable1',
     'v_mining_use_consumable2',
     'v_mining_use_consumable3',
     'v_mining_use_permanent_modifier',
     'v_jettison_volatile_cargo',
+    'v_toggle_all_portlocks'
   ],
   salvage: [
     'v_set_salvage_mode',
+    'v_set_guns_mode',
     'v_salvage_toggle_gimbal_mode',
     'v_salvage_reset_gimbal',
     'v_salvage_increase_beam_spacing',
@@ -217,6 +219,7 @@ const profileTerms: Record<UserProfile, string[]> = {
     'v_salvage_cycle_modifiers_structural',
     'tractor_beam_vehicle_increase_distance',
     'tractor_beam_vehicle_decrease_distance',
+    'v_toggle_all_portlocks'
   ],
   foot: ['mobiglas', 'toggleEquipHelmet', 'toggle_flashlight', 'v_starmap', 'visor_wipe', 'pc_pit_inventory'],
   social: [

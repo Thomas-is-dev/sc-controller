@@ -3,7 +3,6 @@ TO DO :
 - Visuel pour chaque Widget
 - finir l'affichage desktop/tablette
 - Add Option : agrandir ou réduire la taille du texte
-- générer des url pour OBS avec la télémétrie (pause)
 - finir multi langues
 - mettre un meilleur design sur la télémétrie
 - faire les tests unitaires
@@ -15,13 +14,13 @@ TO DO :
 - glisser déposer les actions sur les profils , permettre de supprimer une action d'un profil
 - simplifier les actions , alterner on et off en fonction de l'état actuel ou le toggle
 - disabled les actions en fonction de l'état du joueur
-- useWakeLock ne marche pas sur iPad
-- Profil minage avec les valeurs des matériaux
 -
 
 LONG TIME DEV :
 
 - ajouter verseguide ou autre pour avoir l'heure à l'emplacement du joueur
+- générer des url pour OBS avec la télémétrie
+
   https://github.com/cig-oss/starcitizen-sdk
 
 https://github.com/cig-oss/starcitizen-sdk/blob/6142464dc436238ea2b69ba714de5605272742ea/tools/telemetry-viewer/src/dashboard/dashboard.ts
