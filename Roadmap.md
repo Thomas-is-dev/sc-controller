@@ -3,7 +3,7 @@ TO DO :
 - finir l'affichage desktop/tablette
 - Add Option : agrandir ou réduire la taille du texte
 - mettre un meilleur design sur la télémétrie
-- [FAIT] profils pour la télémétrie
+- profils pour la télémétrie
 - dans les actions mettre le bouton disabled si l'action est indisponible
 - mémoriser ip + passphrase
 - [FAIT] vider l'input de recherche en mode debug des profils quand on change de profil

@@ -2,6 +2,7 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import TelemetryData from './TelemetryData.vue'
 import TelemetryMetrics from './TelemetryMetrics.vue'
+import { useCompactGrid } from '../../composables/useCompactGrid'
 import { telemetryWidgets } from '../../config/telemetry-widgets'
 import { intlLocale, t } from '../../i18n'
 import type { TelemetryFrame } from '../../types/telemetry'
@@ -419,6 +420,8 @@ const arranged = computed(() =>
           (props.filter === 'all' || Boolean(stable.value[w.id]) === (props.filter === 'available'))),
     ),
 )
+const dashboard = ref<HTMLElement | null>(null)
+useCompactGrid(dashboard, arranged)
 
 function setHidden(id: string, hidden: boolean) {
   emit(
@@ -487,7 +490,7 @@ function drop(id: string) {
     <p v-if="customizing" class="hint">{{ t('Tous les modules sont affichés pendant la personnalisation.') }}</p>
     <p v-if="!arranged.length" class="empty">{{ t('Aucun module affiché pour ce filtre.') }}</p>
 
-    <div class="dashboard">
+    <div ref="dashboard" class="dashboard">
       <section
         v-for="widget in arranged"
         :key="widget.id"

@@ -90,6 +90,7 @@ watch(
                 </button>
               </h3>
             </div>
+            <!-- Remount on profile changes while keeping reorder animations within a profile. -->
             <TransitionGroup
               v-show="!layout.collapsedCategories.includes(group.category)"
               name="sort"
@@ -100,7 +101,13 @@ watch(
             </TransitionGroup>
           </section>
         </template>
-        <TransitionGroup v-else name="sort" tag="div" class="actions-grid profile-actions-grid">
+        <TransitionGroup
+          v-else
+          :key="actionProfiles.selected"
+          name="sort"
+          tag="div"
+          class="actions-grid profile-actions-grid"
+        >
           <ActionCard v-for="action in board.profileActions" :key="action.actionName" :action="action" />
         </TransitionGroup>
       </template>

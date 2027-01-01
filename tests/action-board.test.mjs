@@ -67,16 +67,27 @@ test('a cancelled drag puts the actions back in place', () => {
   assert.deepEqual(layout.actionCategories, {})
 })
 
-test('the search is cleared when leaving debug mode', async () => {
+test('the debug search is preserved but does not filter profiles', async () => {
   const { profiles, board: state } = board()
   profiles.debugMode = true
   await nextTick()
   state.search = 'eject'
-  assert.equal(state.groups.length, 1)
+  assert.deepEqual(names(state.groups.flatMap((group) => group.items)), ['v_eject'])
+
   profiles.debugMode = false
   await nextTick()
-  assert.equal(state.search, '')
-  assert.equal(state.profileActions.length, 2)
+  assert.equal(state.search, 'eject')
+  assert.deepEqual(names(state.profileActions), ['v_flightready', 'v_toggle_landing_system'])
+
+  profiles.selected = 'ship'
+  await nextTick()
+  assert.equal(state.search, 'eject')
+  assert.deepEqual(names(state.profileActions), ['v_eject'])
+
+  profiles.debugMode = true
+  await nextTick()
+  assert.equal(state.search, 'eject')
+  assert.deepEqual(names(state.groups.flatMap((group) => group.items)), ['v_eject'])
 })
 
 test('saved profile preferences are restored and invalid entries ignored', (t) => {

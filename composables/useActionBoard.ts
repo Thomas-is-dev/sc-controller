@@ -1,4 +1,4 @@
-import { computed, reactive, ref, watch } from 'vue'
+import { computed, reactive, ref } from 'vue'
 import { actionProfiles } from '../config/action-profiles'
 import { intlLocale, t } from '../i18n'
 import type { ActionGroup, TriggerableAction } from '../types/actions'
@@ -16,9 +16,6 @@ export function useActionBoard(
 ) {
   const search = ref('')
 
-  // The search field only exists in debug mode, so it must not keep filtering the profiles
-  watch([() => profiles.selected, () => profiles.debugMode], () => (search.value = ''))
-
   const categoryOf = (action: TriggerableAction) => actionCategory(action, layout.actionCategories)
 
   const filtered = computed(() => {
@@ -31,7 +28,8 @@ export function useActionBoard(
     return ordered.filter(
       (action) =>
         (layout.customizing || !layout.hiddenActions.includes(action.actionName)) &&
-        (matchesActionSearch(action.actionName, categoryOf(action), search.value) ||
+        (!profiles.debugMode ||
+          matchesActionSearch(action.actionName, categoryOf(action), search.value) ||
           matchesActionSearch(action.actionName, originalActionCategory(action), search.value)),
     )
   })

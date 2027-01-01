@@ -39,6 +39,8 @@ La reconnexion après F5 conserve l'adresse et la phrase secrète en clair dans 
 
 ## Actions et personnalisation
 
+L'onglet **Minage** affiche les signatures des matériaux dans trois tableaux : minerais, minage véhicule et minage FPS. Les matériaux compatibles avec le ROC et le minage FPS figurent dans les deux tableaux ; pour le ROC, leur signature FPS est affichée en priorité, sinon la signature au sol. Un tiret indique une signature absente des données. Il utilise les données LIVE de [SCMDB](https://scmdb.net/). Le serveur les conserve pendant 24 h dans `.data/kv/mining-cache`, y compris après redémarrage. À expiration, il vérifie la version publiée et utilise l'ETag du fichier si disponible pour éviter un téléchargement inutile.
+
 L'onglet **Télémétrie** affiche les modules partie, joueur, signes vitaux, environnement, véhicule, contrat, performances, armement, tourelle, retour de force et événements. Chaque carte indique la condition générale et si ses données sont présentes dans la dernière trame ; le filtre permet d'afficher tous les modules, seulement les modules disponibles ou ceux en attente. La présence effective dépend des données transmises par le jeu, et non uniquement de la position du joueur. Les événements ponctuels sont conservés dans un historique local des 20 derniers événements pendant la connexion.
 
 Les cartes de synthèse proposent **Toutes les données du module** pour consulter les champs supplémentaires reçus du SDK. Les autres cartes affichent directement ces champs. Les valeurs techniques, notamment les codes numériques d'état, sont les valeurs brutes du SDK ; les champs optionnels absents ne sont pas inventés.

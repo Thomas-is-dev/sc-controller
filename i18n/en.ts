@@ -208,8 +208,14 @@ export const en: Record<string, string> = {
   'Trame complète': 'Full frame',
 
   // Mining
-  'Tableau de minage': 'Mining dashboard',
+  'Tableau de minage': 'Mining Signatures',
+  Version: 'Version',
+  'Données de minage invalides.': 'Invalid mining data.',
   'Aucun élément trouvé.': 'No item found.',
+  Matériau: 'Material',
+  Minerais: 'Ores',
+  'Minage véhicule': 'Vehicle mining',
+  'Minage FPS': 'FPS mining',
   Nom: 'Name',
   Signature: 'Signature',
   Sol: 'Ground',
