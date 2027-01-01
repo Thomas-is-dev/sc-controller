@@ -41,7 +41,6 @@ export default defineNuxtConfig({
       SC_PORT: '',
       SC_PASSPHRASE: '',
     },
-    algoliaApiKey: '',
   },
 
   hooks: {

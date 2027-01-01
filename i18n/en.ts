@@ -1,7 +1,7 @@
 /** Key = French text exactly as written in the code; value = English translation. */
 export const en: Record<string, string> = {
   // Connection and app
-  'Connexion locale à la télémétrie Star Citizen.': 'Local connection to Star Citizen telemetry.',
+  'Connexion à la télémétrie de Star Citizen.': 'Connection to Star Citizen telemetry.',
   Connexion: 'Connection',
   'Activez « Game Telemetry » dans les options du jeu, puis copiez votre phrase secrète.':
     'Enable “Game Telemetry” in the game options, then copy your passphrase.',
