@@ -1,10 +1,12 @@
 <script setup lang="ts">
-import { definePageMeta } from '#imports'
+import { definePageMeta, useHead } from '#imports'
 import { onMounted } from 'vue'
 import TestTab from '../components/tabs/TestTab.vue'
 import { restoreLanguage, t } from '../i18n'
 
 definePageMeta({ layout: false })
+
+useHead(() => ({ title: t('Test') }))
 
 onMounted(restoreLanguage)
 </script>

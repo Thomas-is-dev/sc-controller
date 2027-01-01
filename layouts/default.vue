@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { useRouter } from '#imports'
+import { useHead, useRouter } from '#imports'
 import { computed, ref } from 'vue'
 import ConnectionPanel from '../components/connection/ConnectionPanel.vue'
 import AboutDialog from '../components/layout/AboutDialog.vue'
@@ -17,6 +17,10 @@ const route = useRouter().currentRoute
 const activeTab = computed(() => tabs.find((tab) => tab.id === route.value.params.tab) ?? tabs[0]!)
 const showConnectionScreen = computed(() => connection.status === 'disconnected' || connection.status === 'connecting')
 const aboutOpen = ref(false)
+
+useHead(() => ({
+  title: showConnectionScreen.value ? t('Connexion') : t(activeTab.value.title ?? activeTab.value.label),
+}))
 </script>
 
 <template>

@@ -13,11 +13,10 @@ export default defineNuxtConfig({
 
   app: {
     head: {
-      title: 'Star Citizen Controller — Connexion télémétrie',
       meta: [
         {
           name: 'description',
-          content: 'Connexion locale à la télémétrie Star Citizen.',
+          content: 'Connexion à la télémétrie Star Citizen.',
         },
         {
           name: 'theme-color',

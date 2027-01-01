@@ -43,16 +43,32 @@ function setup(t, status, tab) {
   const route = reactive({ params: { tab } })
   const component = (name) => ({ render: () => h('div', { 'data-test': name }) })
   const stub = (name) => ({ __esModule: true, default: component(name) })
+  const language = ref('fr')
+  let head
   const modules = {
-    '#imports': { useRouter: () => ({ currentRoute: computed(() => route) }) },
+    '#imports': {
+      useRouter: () => ({ currentRoute: computed(() => route) }),
+      useHead: (getHead) => {
+        head = computed(getHead)
+      },
+    },
     '../components/connection/ConnectionPanel.vue': stub('connection'),
     '../components/layout/AboutDialog.vue': stub('about'),
     '../components/layout/AppSidebar.vue': stub('sidebar'),
     '../components/layout/LanguageSelect.vue': stub('language'),
     '../composables/useAppState': { provideAppState: () => state },
     '../config/app': { config: { title: 'Title' } },
-    '../config/tabs': { tabs: [{ id: 'telemetry', component: component('telemetry') }] },
-    '../i18n': { language: ref('fr'), t: (text) => text },
+    '../config/tabs': {
+      tabs: [
+        { id: 'telemetry', label: 'Télém.', title: 'Télémétrie', component: component('telemetry') },
+        { id: 'actions', label: 'Actions', component: component('actions') },
+      ],
+    },
+    '../i18n': {
+      language,
+      t: (text) =>
+        language.value === 'en' ? ({ Connexion: 'Connection', Télémétrie: 'Telemetry' }[text] ?? text) : text,
+    },
   }
   const module = { exports: {} }
   new Function('require', 'module', 'exports', compiled)((id) => modules[id] ?? require(id), module, module.exports)
@@ -80,7 +96,7 @@ function setup(t, status, tab) {
   t.after(() => app.unmount())
   const find = (predicate, node = root) =>
     predicate(node) ? node : node.children?.map((child) => find(predicate, child)).find(Boolean)
-  return { state, route, find }
+  return { state, route, find, head, language }
 }
 
 test('a direct tab link stays selected while waiting for a connection', async (t) => {
@@ -91,4 +107,21 @@ test('a direct tab link stays selected while waiting for a connection', async (t
   assert.equal(route.params.tab, 'actions')
   assert.ok(find((node) => node.props?.['data-test'] === 'sidebar'))
   assert.ok(find((node) => node.props?.['data-test'] === 'page'))
+})
+
+test('the title follows the visible screen and language', async (t) => {
+  const { state, route, head, language } = setup(t, 'disconnected', 'actions')
+  assert.equal(head.value.title, 'Connexion')
+  state.connection.status = 'connected'
+  await nextTick()
+  assert.equal(head.value.title, 'Actions')
+  route.params.tab = 'telemetry'
+  await nextTick()
+  assert.equal(head.value.title, 'Télémétrie')
+  language.value = 'en'
+  await nextTick()
+  assert.equal(head.value.title, 'Telemetry')
+  state.connection.status = 'disconnected'
+  await nextTick()
+  assert.equal(head.value.title, 'Connection')
 })
