@@ -6,6 +6,6 @@ export default defineEventHandler(async (event) => {
   try {
     return await listActions(address, password)
   } catch (error) {
-    grpcError(error)
+    grpcError(event, error)
   }
 })

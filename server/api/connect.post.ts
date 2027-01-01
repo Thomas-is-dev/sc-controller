@@ -2,6 +2,7 @@ import { status } from '@grpc/grpc-js'
 import { openTelemetry } from '../utils/telemetry.mjs'
 import { readLocalCredentials } from '../utils/local-request'
 import { mergeTelemetryFrames } from '../utils/frame-buffer.mjs'
+import { serverMessage } from '../utils/messages'
 import type { TelemetryFrame } from '../../types/telemetry'
 
 export default defineEventHandler(async (event) => {
@@ -33,6 +34,10 @@ export default defineEventHandler(async (event) => {
     response.write(`event: ${type}\ndata: ${JSON.stringify(data)}\n\n`)
   }
 
+  function sendError(messageKey: string, retryable: boolean) {
+    send('error', { message: serverMessage(event, messageKey), messageKey, retryable })
+  }
+
   function close() {
     if (closed) return
     closed = true
@@ -43,10 +48,7 @@ export default defineEventHandler(async (event) => {
   }
 
   const firstFrameTimer = setTimeout(() => {
-    send('error', {
-      message: 'Aucune trame reçue. Vérifiez que le jeu et la télémétrie sont actifs.',
-      retryable: true,
-    })
+    sendError('Aucune trame reçue. Vérifiez que le jeu et la télémétrie sont actifs.', true)
     close()
   }, 5000)
   const frameTimer = setInterval(() => {
@@ -90,18 +92,12 @@ export default defineEventHandler(async (event) => {
     } else {
       console.error('Erreur du flux gRPC, code :', error.code)
     }
-    send('error', {
-      message,
-      retryable: error.code !== status.UNAUTHENTICATED,
-    })
+    sendError(message, error.code !== status.UNAUTHENTICATED)
     close()
   })
   stream.call.on('end', () => {
     if (!closed) {
-      send('error', {
-        message: 'Le flux de télémétrie a été interrompu.',
-        retryable: true,
-      })
+      sendError('Le flux de télémétrie a été interrompu.', true)
       close()
     }
   })

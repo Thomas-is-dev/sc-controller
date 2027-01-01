@@ -1,7 +1,9 @@
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { t } from '../i18n'
 
 const GESTURES = ['click', 'touchend', 'keydown'] as const
 
+/** Plays a nearly invisible video to keep the screen on when the Wake Lock API is unavailable (plain HTTP). */
 function createVideoFallback(src: string, onError: () => void) {
   const video = document.createElement('video')
   video.src = src
@@ -89,8 +91,8 @@ export function useWakeLock() {
       const name = error instanceof Error ? error.name : 'Erreur'
       unavailableReason.value =
         name === 'NotAllowedError' && !useNative
-          ? 'Touchez l’écran pour activer le maintien de l’écran.'
-          : `Maintien de l’écran impossible (${name}).`
+          ? t('Touchez l’écran pour activer le maintien de l’écran.')
+          : t('Maintien de l’écran impossible ({name}).', { name })
     } finally {
       pending = false
     }
@@ -111,7 +113,7 @@ export function useWakeLock() {
     if (!useNative) {
       fallback = createVideoFallback(videoSrc, () => {
         active.value = false
-        unavailableReason.value = `Vidéo introuvable ou illisible : ${videoSrc}`
+        unavailableReason.value = t('Vidéo introuvable ou illisible : {src}', { src: videoSrc })
       })
     }
     supported.value = true

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, useAsyncData } from '#imports'
+import { intlLocale, t } from '../../i18n'
 
 interface MineableElement {
   name: string
@@ -22,25 +23,25 @@ const elements = computed(() =>
   Object.entries(miningData.value?.mineableElements ?? {})
     .map(([id, element]) => ({ id, ...element }))
     .filter((e) => e.scanSignature || e.groundScanSignature || e.fpsScanSignature)
-    .sort((a, b) => a.name.localeCompare(b.name)),
+    .sort((a, b) => a.name.localeCompare(b.name, intlLocale())),
 )
 </script>
 
 <template>
   <div>
-    <h1>Mining Dashboard</h1>
+    <h1>{{ t('Tableau de minage') }}</h1>
 
-    <p v-if="error">Erreur : {{ error.message }}</p>
-    <p v-else-if="!elements.length">Aucun élément trouvé.</p>
+    <p v-if="error">{{ t('Erreur : {message}', { message: error.message }) }}</p>
+    <p v-else-if="!elements.length">{{ t('Aucun élément trouvé.') }}</p>
 
     <table v-else>
       <thead>
         <tr>
-          <th>Nom</th>
+          <th>{{ t('Nom') }}</th>
           <!-- <th>Rareté</th>
           <th>Densité</th> -->
-          <th>Signature</th>
-          <th>Sol</th>
+          <th>{{ t('Signature') }}</th>
+          <th>{{ t('Sol') }}</th>
           <th>FPS</th>
         </tr>
       </thead>

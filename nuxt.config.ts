@@ -24,6 +24,13 @@ export default defineNuxtConfig({
           content: '#0a0e13',
         },
       ],
+      // Nuxt decodes its payload before plugins run, so older tablets need this in the head.
+      script: [
+        {
+          innerHTML:
+            "if (!Object.hasOwn) Object.defineProperty(Object, 'hasOwn', { value: function (object, key) { return Object.prototype.hasOwnProperty.call(object, key) }, configurable: true, writable: true })",
+        },
+      ],
     },
   },
 

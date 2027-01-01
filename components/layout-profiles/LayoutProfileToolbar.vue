@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import ProfileManager from './ProfileManager.vue'
+import { t } from '../../i18n'
+import LayoutProfileManager from './LayoutProfileManager.vue'
 
 defineProps<{
   profiles: { id: string; name: string }[]
@@ -25,8 +26,8 @@ const emit = defineEmits<{
 </script>
 
 <template>
-  <section class="toolbar card" aria-label="Profils et préférences">
-    <ProfileManager
+  <section class="toolbar card" :aria-label="t('Profils et préférences')">
+    <LayoutProfileManager
       :profiles="profiles"
       :active-profile-id="activeProfileId"
       :active-profile-name="activeProfileName"
@@ -45,7 +46,7 @@ const emit = defineEmits<{
         type="checkbox"
         @change="emit('update:keepScreenAwake', ($event.target as HTMLInputElement).checked)"
       />
-      Garder l’écran actif
+      {{ t('Garder l’écran actif') }}
     </label>
     <span v-if="wakeLockMessage" class="toolbar-message">{{ wakeLockMessage }}</span>
     <span v-if="profileMessage" class="toolbar-message" role="status">{{ profileMessage }}</span>

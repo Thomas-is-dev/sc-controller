@@ -1,116 +1,126 @@
-import type { Ref } from 'vue'
+import { onBeforeUnmount, onMounted, reactive, ref, watch, type Ref } from 'vue'
+import { intlLocale, language, t } from '../i18n'
 import type { TelemetryFrame } from '../types/telemetry'
 
-type ConnectionState = 'disconnected' | 'connecting' | 'connected' | 'stale'
+type ConnectionStatus = 'disconnected' | 'connecting' | 'connected' | 'stale'
 type EventEntry = { type: number; time: string }
 
-export function useTelemetryConnection(options: {
-  storageKey: string
-  sessionKey: string
-  address: Ref<string>
-  password: Ref<string>
-  remember: Ref<boolean>
-  tab: Ref<'telemetry' | 'actions' | 'hybrid' | 'mining' | 'options'>
-  connection: Ref<ConnectionState>
-  frame: Ref<TelemetryFrame | null>
-  errorMessage: Ref<string>
-  storageMessage: Ref<string>
-  lastFrameAt: Ref<number | null>
-  eventHistory: Ref<EventEntry[]>
-  resetActions: () => void
-}) {
+const storageKey = 'passphrase'
+const sessionKey = 'session'
+
+export function useTelemetryConnection(
+  defaults: { address: string; password: string },
+  tab: Ref<string>,
+  onReset: () => void,
+) {
+  const address = ref(defaults.address)
+  const password = ref(defaults.password)
+  const remember = ref(true)
+  const showPassword = ref(false)
+  const status = ref<ConnectionStatus>('disconnected')
+  const frame = ref<TelemetryFrame | null>(null)
+  const errorMessage = ref('')
+  const storageMessage = ref('')
+  const eventHistory = ref<EventEntry[]>([])
+  let lastFrameAt: number | null = null
   let controller: AbortController | null = null
+  let staleTimer: ReturnType<typeof setInterval> | undefined
+
+  const isLive = () => status.value === 'connected' || status.value === 'stale'
 
   function disconnect(clearSession = true) {
     controller?.abort()
     controller = null
-    options.resetActions()
-    options.connection.value = 'disconnected'
-    options.frame.value = null
-    options.eventHistory.value = []
-    options.lastFrameAt.value = null
+    onReset()
+    status.value = 'disconnected'
+    frame.value = null
+    eventHistory.value = []
+    lastFrameAt = null
     if (clearSession) {
-      options.errorMessage.value = ''
+      errorMessage.value = ''
       try {
-        sessionStorage.removeItem(options.sessionKey)
+        sessionStorage.removeItem(sessionKey)
       } catch {
-        options.storageMessage.value = 'Impossible de supprimer la session enregistrée dans cet onglet.'
+        storageMessage.value = t('Impossible de supprimer la session enregistrée dans cet onglet.')
       }
     }
   }
 
   function savePreference() {
     try {
-      if (options.remember.value && options.password.value)
-        localStorage.setItem(options.storageKey, options.password.value)
-      else localStorage.removeItem(options.storageKey)
-      options.storageMessage.value = ''
+      if (remember.value && password.value) localStorage.setItem(storageKey, password.value)
+      else localStorage.removeItem(storageKey)
+      storageMessage.value = ''
     } catch {
-      options.storageMessage.value = 'Impossible de modifier la phrase secrète enregistrée dans ce navigateur.'
+      storageMessage.value = t('Impossible de modifier la phrase secrète enregistrée dans ce navigateur.')
     }
   }
 
   function saveSession() {
     try {
       sessionStorage.setItem(
-        options.sessionKey,
+        sessionKey,
         JSON.stringify({
-          address: options.address.value.trim(),
-          password: options.password.value,
-          remember: options.remember.value,
-          tab: options.tab.value,
+          address: address.value.trim(),
+          password: password.value,
+          remember: remember.value,
+          tab: tab.value,
         }),
       )
     } catch {
-      options.storageMessage.value =
-        'La reconnexion après actualisation est impossible : le stockage de session est inaccessible.'
+      storageMessage.value = t(
+        'La reconnexion après actualisation est impossible : le stockage de session est inaccessible.',
+      )
     }
   }
 
   function forgetPassword() {
     disconnect()
-    options.password.value = ''
-    options.remember.value = false
+    password.value = ''
+    remember.value = false
     savePreference()
   }
 
-  function updateRemember() {
+  function updateRemember(value: boolean) {
+    remember.value = value
     savePreference()
-    if (options.connection.value === 'connected' || options.connection.value === 'stale') saveSession()
+    if (isLive()) saveSession()
   }
 
   async function connect(restoring = false) {
-    if (options.connection.value === 'connecting') return
+    if (status.value === 'connecting') return
     disconnect(!restoring)
-    options.errorMessage.value = ''
+    errorMessage.value = ''
     savePreference()
     const active = new AbortController()
     controller = active
-    options.connection.value = 'connecting'
+    status.value = 'connecting'
 
+    // Retries only apply when restoring a session that has not received any frame yet
     for (let attempt = 0; ; attempt++) {
       let receivedFrame = false
       let retryable = true
       try {
         const response = await fetch('/api/connect', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: { 'Content-Type': 'application/json', 'X-App-Language': language.value },
           body: JSON.stringify({
-            address: options.address.value.trim(),
-            password: options.password.value,
+            address: address.value.trim(),
+            password: password.value,
           }),
           signal: active.signal,
         })
         if (!response.ok) {
           retryable = false
           const body = await response.json()
-          throw new Error(body.statusMessage || 'Connexion impossible.')
+          throw new Error(t(body.statusMessage || 'Connexion impossible.'))
         }
         if (!response.body) {
           retryable = false
-          throw new Error('Le navigateur ne permet pas de lire le flux.')
+          throw new Error(t('Le navigateur ne permet pas de lire le flux.'))
         }
 
+        // Server-sent events are separated by a blank line and may be split across chunks
         const reader = response.body.getReader()
         const decoder = new TextDecoder()
         let pending = ''
@@ -134,38 +144,38 @@ export function useTelemetryConnection(options: {
             if (type === 'frame') {
               if (!receivedFrame) {
                 receivedFrame = true
-                options.errorMessage.value = ''
+                errorMessage.value = ''
                 saveSession()
               }
-              const frame = payload as TelemetryFrame
-              options.frame.value = frame
-              if (frame.events?.events?.length) {
-                const time = new Intl.DateTimeFormat('fr-FR', {
+              const received = payload as TelemetryFrame
+              frame.value = received
+              if (received.events?.events?.length) {
+                const time = new Intl.DateTimeFormat(intlLocale(), {
                   timeStyle: 'medium',
                 }).format(new Date())
-                options.eventHistory.value = [
-                  ...frame.events.events.map((event) => ({ type: event.type, time })).reverse(),
-                  ...options.eventHistory.value,
+                eventHistory.value = [
+                  ...received.events.events.map((event) => ({ type: event.type, time })).reverse(),
+                  ...eventHistory.value,
                 ].slice(0, 20)
               }
-              options.lastFrameAt.value = Date.now()
-              options.connection.value = 'connected'
+              lastFrameAt = Date.now()
+              status.value = 'connected'
             } else if (type === 'error') {
               retryable = payload.retryable === true
-              throw new Error(payload.message || 'Le flux a été interrompu.')
+              throw new Error(t(payload.messageKey || payload.message || 'Le flux a été interrompu.'))
             }
           }
         }
-        throw new Error('Le flux de télémétrie a été interrompu.')
+        throw new Error(t('Le flux de télémétrie a été interrompu.'))
       } catch (error: unknown) {
         if (active.signal.aborted || controller !== active) return
-        const message = error instanceof Error ? error.message : 'Connexion impossible.'
+        const message = error instanceof Error ? error.message : t('Connexion impossible.')
         if (!restoring || receivedFrame || !retryable || attempt >= 2) {
-          options.errorMessage.value = message
+          errorMessage.value = message
           disconnect(false)
           return
         }
-        options.errorMessage.value = `${message} Nouvelle tentative de reconnexion…`
+        errorMessage.value = `${message} ${t('Nouvelle tentative de reconnexion…')}`
         await new Promise<void>((resolve) => {
           const finish = () => {
             clearTimeout(timer)
@@ -180,5 +190,57 @@ export function useTelemetryConnection(options: {
     }
   }
 
-  return { connect, disconnect, forgetPassword, updateRemember, saveSession }
+  function restoreSession() {
+    try {
+      password.value = localStorage.getItem(storageKey) || password.value
+    } catch {
+      storageMessage.value = t('Impossible de lire la phrase secrète enregistrée dans ce navigateur.')
+    }
+
+    try {
+      const session = JSON.parse(sessionStorage.getItem(sessionKey) || 'null')
+      if (session && typeof session.address === 'string' && typeof session.password === 'string' && session.password) {
+        address.value = session.address
+        password.value = session.password
+        remember.value = session.remember !== false
+        if (typeof session.tab === 'string') tab.value = session.tab
+        connect(true)
+      }
+    } catch {
+      storageMessage.value = t('Impossible de restaurer la session de cet onglet.')
+    }
+  }
+
+  watch(tab, () => {
+    if (isLive()) saveSession()
+  })
+
+  onMounted(() => {
+    restoreSession()
+    // Flag the data as stale after 10 s without a frame
+    staleTimer = setInterval(() => {
+      if (status.value === 'connected' && lastFrameAt && Date.now() - lastFrameAt > 10000) status.value = 'stale'
+    }, 1000)
+  })
+
+  onBeforeUnmount(() => {
+    disconnect(false)
+    clearInterval(staleTimer)
+  })
+
+  return reactive({
+    address,
+    password,
+    remember,
+    showPassword,
+    status,
+    frame,
+    errorMessage,
+    storageMessage,
+    eventHistory,
+    connect,
+    disconnect,
+    forgetPassword,
+    updateRemember,
+  })
 }

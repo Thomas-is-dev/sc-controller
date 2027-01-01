@@ -63,6 +63,12 @@ button {
   margin: 0;
 }
 
+@media (pointer: coarse) {
+  .connection-screen {
+    align-content: start;
+  }
+}
+
 .app-stage:not(.preview-stage) .display-modebar {
   width: 100%;
   margin: 0;
@@ -212,13 +218,8 @@ button {
   container-name: tablet-preview;
 }
 
-.tablet-mode > .header,
-.tablet-mode > .app-footer {
+.tablet-mode > .header {
   margin-left: 72px;
-}
-
-.tablet-mode > .app-footer {
-  display: none;
 }
 
 .tablet-mode:has(.actions-workspace) {
@@ -352,8 +353,7 @@ button {
   height: 100dvh;
 }
 
-.tablet-mode > .header,
-.tablet-mode > .app-footer {
+.tablet-mode > .header {
   margin-left: 84px;
 }
 
@@ -391,12 +391,16 @@ button {
   display: flex;
   width: 72px;
   height: 100vh;
+  height: 100dvh;
   flex-direction: column;
   align-items: center;
   gap: 8px;
+  overflow: hidden;
+  overscroll-behavior: contain;
   padding: 10px 6px;
   border-right: 1px solid #29313b;
   background: #151a21;
+  touch-action: none;
 }
 
 .sidebar-top {
@@ -535,6 +539,12 @@ button {
   text-align: center;
 }
 
+.sidebar-divider {
+  width: 100%;
+  flex-shrink: 0;
+  border-top: 1px solid #29313b;
+}
+
 .sidebar-section-caption {
   margin-top: 14px;
 }
@@ -588,7 +598,7 @@ button {
 
 .sidebar > .sidebar-customize {
   width: 46px;
-  min-height: 42px;
+  min-height: 44px;
   margin-top: auto;
   border-color: #3a4655;
   font-size: 9px;
@@ -609,13 +619,16 @@ button {
   display: flex;
   width: 78px;
   height: 100vh;
+  height: 100dvh;
   flex-direction: column;
   align-items: center;
   gap: 8px;
-  overflow-y: auto;
+  overflow: hidden;
+  overscroll-behavior: contain;
   padding: 18px 6px;
   border-left: 1px solid #29313b;
   background: #151a21;
+  touch-action: none;
 }
 
 .action-profile-button {
@@ -672,6 +685,10 @@ button {
   width: 20px;
   height: 20px;
   accent-color: #83b5ff;
+}
+
+.rail-debug-toggle {
+  min-height: 44px;
 }
 
 .action-trigger-button {
@@ -784,17 +801,6 @@ button {
 
 .options-view .toolbar {
   margin-top: 0;
-}
-
-.app-footer {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  margin-top: 30px;
-  padding-top: 16px;
-  border-top: 1px solid #29313b;
-  color: #8996a5;
-  font-size: 12px;
 }
 
 .toolbar {
@@ -1040,7 +1046,8 @@ button {
   gap: 16px;
 }
 
-.connection-form > label {
+.connection-form > label,
+.connection-field {
   display: flex;
   flex-direction: column;
   gap: 7px;
@@ -1201,6 +1208,8 @@ input:focus {
   position: absolute;
   right: 9px;
   top: 50%;
+  min-width: 44px;
+  min-height: 44px;
   transform: translateY(-50%);
 }
 
@@ -1551,10 +1560,6 @@ dd {
     white-space: nowrap;
   }
 
-  .app-footer {
-    flex-direction: column;
-  }
-
   .profile-manager {
     width: 100%;
     gap: 7px;
@@ -1614,6 +1619,120 @@ dd {
   }
 }
 
+@media (max-height: 680px) {
+  .action-profile-rail {
+    gap: 4px;
+    padding: 6px;
+  }
+
+  .action-profile-button {
+    min-height: 44px;
+    max-height: 58px;
+    flex: 1 1 0;
+    gap: 3px;
+    padding: 3px;
+  }
+
+  .rail-debug-toggle {
+    width: 64px;
+    flex-shrink: 0;
+    margin-top: 0;
+  }
+}
+
+@media (max-height: 620px) {
+  .sidebar {
+    gap: 3px;
+    padding-top: 5px;
+    padding-bottom: 5px;
+  }
+
+  .sidebar-top {
+    gap: 3px;
+    padding-bottom: 4px;
+  }
+
+  .sidebar-caption,
+  .sidebar-divider,
+  .sidebar-brand .brand-name {
+    display: none;
+  }
+
+  .sidebar-bottom {
+    gap: 2px;
+  }
+}
+
+@media (max-height: 480px) {
+  .sidebar,
+  .tablet-mode .sidebar {
+    display: grid;
+    width: 108px;
+    grid-template-columns: repeat(2, 44px);
+    align-content: start;
+    justify-content: center;
+    gap: 4px;
+  }
+
+  .workspace,
+  .tablet-mode .workspace {
+    padding-left: 120px;
+  }
+
+  .actions-workspace,
+  .tablet-mode .workspace.actions-workspace,
+  .tablet-mode.actions-workspace {
+    padding-right: 160px;
+  }
+
+  .action-profile-rail {
+    display: grid;
+    width: 148px;
+    grid-template-columns: repeat(2, 64px);
+    align-content: start;
+    justify-content: center;
+  }
+
+  .rail-debug-toggle {
+    width: 100%;
+    grid-column: 1 / -1;
+  }
+
+  .sidebar-top {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    justify-content: center;
+    gap: 5px;
+  }
+
+  .sidebar-status-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+  }
+
+  .sidebar > button,
+  .sidebar > .sidebar-customize {
+    width: 44px;
+    min-height: 44px;
+    margin: 0;
+  }
+
+  .sidebar-bottom {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    justify-content: center;
+    margin-top: 0;
+  }
+
+  .sidebar-bottom-button {
+    width: 44px;
+  }
+}
+
 .tabs {
   display: flex;
   align-items: center;
@@ -1661,10 +1780,6 @@ dd {
   cursor: grab;
   color: #9daab9;
   font-size: 18px;
-}
-
-.editing[draggable='true'] {
-  cursor: grab;
 }
 
 .edit-controls button {
@@ -1926,4 +2041,156 @@ button:disabled {
   clip: rect(0, 0, 0, 0);
   white-space: nowrap;
   border: 0;
+}
+
+/* Drag and drop of the action cards */
+.action-card[data-action] {
+  position: relative;
+  cursor: grab;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-touch-callout: none;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
+}
+
+.action-card[data-action] .action-trigger-button {
+  cursor: grab;
+}
+
+.action-card[data-action]::after {
+  position: absolute;
+  top: 4px;
+  right: 8px;
+  content: '⠿';
+  color: #8996a5;
+  font-size: 14px;
+  pointer-events: none;
+  opacity: 0.35;
+  transition:
+    opacity 0.15s,
+    color 0.15s;
+}
+
+.action-card[data-action]:hover {
+  border-color: var(--profile-color);
+  box-shadow: 0 0 18px color-mix(in srgb, var(--profile-color) 35%, transparent);
+}
+
+.action-card[data-action]:hover::after {
+  color: #fff;
+  opacity: 1;
+}
+
+/* Empty slot showing where the card will land */
+.action-card[data-action].dragging {
+  border: 2px dashed color-mix(in srgb, var(--profile-color) 70%, #fff);
+  background: color-mix(in srgb, var(--profile-color) 22%, #11161d);
+  animation: drag-slot-pulse 1.1s ease-in-out infinite alternate;
+}
+
+.action-card[data-action].dragging > * {
+  visibility: hidden;
+}
+
+.action-card.dragging::after {
+  display: none;
+}
+
+.action-card[data-action].drop-target,
+.category-heading.drop-target {
+  outline: 3px solid var(--profile-color);
+  outline-offset: 2px;
+  box-shadow: 0 0 26px var(--profile-color);
+}
+
+.category-heading.drop-target {
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--profile-color) 30%, transparent);
+}
+
+.is-card-dragging,
+.is-card-dragging * {
+  cursor: grabbing !important;
+}
+
+.card-drag-ghost {
+  position: fixed;
+  z-index: 1000;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+}
+
+.card-drag-ghost.settling {
+  transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.card-drag-ghost > div {
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  overflow: hidden;
+  padding: 10px;
+  border: 2px solid color-mix(in srgb, var(--profile-color) 60%, #fff);
+  border-radius: 12px;
+  color: #fff;
+  background: linear-gradient(
+    145deg,
+    color-mix(in srgb, var(--profile-color) 85%, #fff 8%),
+    color-mix(in srgb, var(--profile-color) 45%, #10151c)
+  );
+  box-shadow:
+    0 22px 45px rgb(0 0 0 / 60%),
+    0 0 34px color-mix(in srgb, var(--profile-color) 85%, transparent);
+  font-size: clamp(13px, 1.6vw, 22px);
+  text-align: center;
+  overflow-wrap: anywhere;
+  transform: rotate(3deg) scale(1.07);
+  animation: drag-lift 0.16s ease-out;
+}
+
+.card-drag-ghost span {
+  font-size: 1.3em;
+  line-height: 1;
+  opacity: 0.8;
+}
+
+.card-drag-ghost.settling > div {
+  transform: none;
+  transition: transform 0.2s;
+}
+
+.actions-grid > .sort-move {
+  transition: transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@keyframes drag-lift {
+  from {
+    transform: none;
+  }
+}
+
+@keyframes drag-slot-pulse {
+  to {
+    box-shadow:
+      inset 0 0 28px color-mix(in srgb, var(--profile-color) 65%, transparent),
+      0 0 16px color-mix(in srgb, var(--profile-color) 45%, transparent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .action-card.dragging,
+  .card-drag-ghost > div {
+    animation: none !important;
+  }
+
+  .actions-grid > .sort-move,
+  .card-drag-ghost.settling {
+    transition: none;
+  }
 }

@@ -2,7 +2,9 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import TelemetryData from './TelemetryData.vue'
 import TelemetryMetrics from './TelemetryMetrics.vue'
-import type { TelemetryFrame } from '../types/telemetry'
+import { telemetryWidgets } from '../../config/telemetry-widgets'
+import { intlLocale, t } from '../../i18n'
+import type { TelemetryFrame } from '../../types/telemetry'
 
 type TelemetryFilter = 'all' | 'available' | 'unavailable'
 type Widget = { id: string; label: string }
@@ -12,18 +14,19 @@ type Metric = { id: string; label: string; value: string }
 
 const fmt = (v: unknown, unit = '', digits = 0) =>
   typeof v === 'number' && Number.isFinite(v)
-    ? `${v.toLocaleString('fr-FR', { minimumFractionDigits: digits, maximumFractionDigits: digits })}${unit && ` ${unit}`}`
+    ? `${v.toLocaleString(intlLocale(), { minimumFractionDigits: digits, maximumFractionDigits: digits })}${unit && ` ${unit}`}`
     : '—'
 const pct = (v: unknown) => (typeof v === 'number' ? fmt(Math.max(0, Math.min(1, v)) * 100, '%') : '—')
 const gauge = (g: any) => (g && g.max > 0 ? pct(g.current / g.max) : '—')
-const yes = (v: unknown, on = 'Oui', off = 'Non') => (v == null ? '—' : v ? on : off)
+const yes = (v: unknown, on = 'Oui', off = 'Non') => (v == null ? '—' : t(v ? on : off))
 const text = (v: unknown) => (v == null || v === '' ? '—' : String(v))
-const pick = (list: Record<number, string>, v: number | undefined) => (v == null ? '—' : (list[v] ?? `Code ${v}`))
+const pick = (list: Record<number, string>, v: number | undefined) =>
+  v == null ? '—' : list[v] ? t(list[v]) : `Code ${v}`
 
-const m = (id: string, label: string, value: string): Metric => ({ id, label, value })
+const m = (id: string, label: string, value: string): Metric => ({ id, label: t(label), value })
 
 function buildModules(frame: TelemetryFrame | null): Record<string, Metric[]> {
-  // « any » : la trame contient des champs que le type ne déclare peut-être pas
+  // "any": the frame may contain fields the type does not declare
   const f: any = frame
   if (!f) return {}
 
@@ -53,7 +56,7 @@ function buildModules(frame: TelemetryFrame | null): Record<string, Metric[]> {
       m('mainThread', 'Thread principal', fmt(dbg.mainThreadMs, 'ms', 2)),
       m('renderThread', 'Thread rendu', fmt(dbg.renderThreadMs, 'ms', 2)),
       m('gpu', 'Temps GPU', fmt(dbg.gpuMs, 'ms', 2)),
-      m('vram', 'VRAM', dbg.vram ? `${fmt(dbg.vram.usedMb)} / ${fmt(dbg.vram.budgetMb, 'Mio')}` : '—'),
+      m('vram', 'VRAM', dbg.vram ? `${fmt(dbg.vram.usedMb)} / ${fmt(dbg.vram.budgetMb, t('Mio'))}` : '—'),
       m('serverFps', 'FPS serveur', fmt(dbg.server?.fps, 'fps', 1)),
       m('serverMin', 'Trame serveur min.', fmt(dbg.server?.minFrameTimeMs, 'ms', 2)),
       m('serverMax', 'Trame serveur max.', fmt(dbg.server?.maxFrameTimeMs, 'ms', 2)),
@@ -137,7 +140,11 @@ function buildModules(frame: TelemetryFrame | null): Record<string, Metric[]> {
       m(
         key,
         labels[key] ?? key,
-        typeof s === 'boolean' ? yes(s) : !s.enabled ? 'Désactivé' : s.active ? 'Actif' : 'En veille',
+        s == null
+          ? '—'
+          : typeof s === 'boolean'
+            ? yes(s)
+            : t(!s.enabled ? 'Désactivé' : s.active ? 'Actif' : 'En veille'),
       ),
     )
   }
@@ -160,15 +167,15 @@ function buildModules(frame: TelemetryFrame | null): Record<string, Metric[]> {
 
   if (v?.power) {
     const labels: Record<string, string> = {
-      powerplants: 'Powerplants',
-      engines: 'Engines',
-      weapons: 'Weapons',
-      coolers: 'Coolers',
-      lifeSupport: 'Life Support',
-      gravityGenerators: 'Gravity Generators',
-      sensors: 'Sensors',
-      shieldGenerators: 'Shield Generators',
-      shieldEmitters: 'Shield Emitters',
+      powerplants: 'Générateurs',
+      engines: 'Moteurs',
+      weapons: 'Armes',
+      coolers: 'Refroidisseurs',
+      lifeSupport: 'Support vie',
+      gravityGenerators: 'Générateurs de gravité',
+      sensors: 'Capteurs',
+      shieldGenerators: 'Générateurs de bouclier',
+      shieldEmitters: 'Émetteurs de bouclier',
     }
     out['vehicle-power'] = Object.entries(v.power).map(([key, on]) => m(key, labels[key] ?? key, yes(on, 'ON', 'OFF')))
   }
@@ -182,26 +189,28 @@ function buildModules(frame: TelemetryFrame | null): Record<string, Metric[]> {
   if (f.weapons) {
     const w = f.weapons
     out['vehicle-weapons'] = [
-      m('preset', 'Groupe', w.presetName || `Groupe ${w.presetIndex + 1}`),
-      m('presetName', 'Nom du groupe', w.presetName || `Groupe ${w.presetIndex + 1}`),
-      ...w.weapons.map((gun: any, i: number) =>
+      m('preset', 'Groupe', w.presetName || t('Groupe {number}', { number: w.presetIndex + 1 })),
+      m('presetName', 'Nom du groupe', w.presetName || t('Groupe {number}', { number: w.presetIndex + 1 })),
+      ...(w.weapons ?? []).map((gun: any, i: number) =>
         m(
           `weapon-${i}`,
-          gun.name.replace(/_\d{6,}$/, '').replaceAll('_', ' '),
-          gun.readyToFire ? 'Prête' : gun.isPowered ? 'Pas prête' : 'Sans alimentation',
+          String(gun.name ?? '—')
+            .replace(/_\d{6,}$/, '')
+            .replaceAll('_', ' '),
+          t(gun.readyToFire ? 'Prête' : gun.isPowered ? 'Pas prête' : 'Sans alimentation'),
         ),
       ),
-      ...w.countermeasures.map((c: any) =>
+      ...(w.countermeasures ?? []).map((c: any) =>
         m(`cm-${c.type}`, pick({ 1: 'Leurres infrarouges', 2: 'Paillettes radar' }, c.type), text(c.amount)),
       ),
-      m('fallbackConvergenceDistance', 'Fallback Convergence Distance', yes(w.settings.fallbackConvergenceDistance)),
-      m('magnifiedUi', 'Magnified UI', yes(w.settings.magnifiedUi)),
-      m('precisionLines', 'Precision Lines', yes(w.settings.precisionLines)),
-      m('staggeredFire', 'Staggered Fire', yes(w.settings.staggeredFire)),
-      m('useLagPips', 'Use Lag Pips', yes(w.settings.useLagPips)),
-      m('useSinglePips', 'Use Single Pips', yes(w.settings.useSinglePips)),
-      m('useFadingPips', 'Use Fading Pips', yes(w.settings.useFadingPips)),
-      m('gimbalsLocked', 'Gimbals Locked', yes(w.settings.gimbalsLocked)),
+      m('fallbackConvergenceDistance', 'Convergence de repli', yes(w.settings?.fallbackConvergenceDistance)),
+      m('magnifiedUi', 'Interface agrandie', yes(w.settings?.magnifiedUi)),
+      m('precisionLines', 'Lignes de précision', yes(w.settings?.precisionLines)),
+      m('staggeredFire', 'Tir alterné', yes(w.settings?.staggeredFire)),
+      m('useLagPips', 'Réticules retardés', yes(w.settings?.useLagPips)),
+      m('useSinglePips', 'Réticule unique', yes(w.settings?.useSinglePips)),
+      m('useFadingPips', 'Réticules estompés', yes(w.settings?.useFadingPips)),
+      m('gimbalsLocked', 'Cardans verrouillés', yes(w.settings?.gimbalsLocked)),
     ]
   }
 
@@ -264,11 +273,11 @@ function buildModules(frame: TelemetryFrame | null): Record<string, Metric[]> {
   if (env) {
     const time = Number(dbg?.universeTimeUnixMs)
     out['environment'] = [
-      // Heure universelle en UTC ; disponible seulement avec les infos de debug
+      // Universe time in UTC, only available with debug info
       m(
         'verseTime',
         'Heure du Verse (UTC)',
-        time ? new Date(time).toLocaleTimeString('fr-FR', { timeZone: 'UTC' }) : '—',
+        time ? new Date(time).toLocaleTimeString(intlLocale(), { timeZone: 'UTC' }) : '—',
       ),
       m('temperature', 'Température extérieure', fmt(env.externalTemperature, '°C', 1)),
       m('radiation', 'Radiation', fmt(env.ambientRadiationRate, 'µSv/h', 3)),
@@ -281,30 +290,8 @@ function buildModules(frame: TelemetryFrame | null): Record<string, Metric[]> {
   return out
 }
 
-const widgets: Widget[] = [
-  { id: 'game-session', label: 'Session' },
-  { id: 'game-debug', label: 'Performances et réseau' },
-  { id: 'vehicle-info', label: 'Véhicule' },
-  { id: 'flight-instruments', label: 'Instruments de vol' },
-  { id: 'vehicle-fuel', label: 'Carburant' },
-  { id: 'vehicle-boost', label: 'Boost' },
-  { id: 'vehicle-shields', label: 'Boucliers et coque' },
-  { id: 'vehicle-quantum', label: 'Quantum drive' },
-  { id: 'vehicle-annunciators', label: 'Annunciators' },
-  { id: 'vehicle-ifcs', label: 'IFCS' },
-  { id: 'vehicle-power', label: 'Power' },
-  { id: 'vehicle-weapons', label: 'Armement' },
-  { id: 'g-meter-hybrid', label: 'G-Meter' },
-  { id: 'actor-vitals', label: 'Signes vitaux' },
-  { id: 'actor-status', label: 'Joueur' },
-  { id: 'pilot-law', label: 'Position et loi' },
-  { id: 'actor-contract', label: 'Contrat suivi' },
-  { id: 'force-feedback', label: 'Force feedback' },
-  { id: 'environment', label: 'Environnement' },
-  { id: 'turret', label: 'Tourelle' },
-  { id: 'events', label: 'Événements' },
-]
-// Les modules listés ici passent par items-custom, les autres par items
+const widgets: Widget[] = telemetryWidgets
+// Modules listed here are rendered through items-custom, the others through items
 const CUSTOM = new Set(['vehicle-power', 'vehicle-annunciators'])
 const eventNames = [
   'Événement inconnu',
@@ -350,7 +337,7 @@ const widgetData = computed<Record<string, unknown>>(() => {
     turret: f?.turret,
   }
 })
-const gameState = computed(() => modules.value['game-session']?.[0]?.value ?? 'Inconnu')
+const gameState = computed(() => modules.value['game-session']?.[0]?.value ?? t('Inconnu'))
 
 const timeConvert = (s: number) => {
   if (s == null || !Number.isFinite(Number(s))) return '—'
@@ -365,14 +352,14 @@ const timeConvert = (s: number) => {
 const distanceConvert = (d: number) => {
   if (d == null || !Number.isFinite(Number(d))) return '—'
   const m = Number(d)
-  const fmt = (v: number) => v.toLocaleString('fr-FR', { maximumFractionDigits: 1 })
+  const fmt = (v: number) => v.toLocaleString(intlLocale(), { maximumFractionDigits: 1 })
   if (m >= 1e9) return `${fmt(m / 1e9)} Gm`
   if (m >= 1e6) return `${fmt(m / 1e6)} Mm`
   if (m >= 1e3) return `${fmt(m / 1e3)} km`
   return `${Math.round(m)} m`
 }
 
-// Disponibilité, stabilisée pendant 350 ms pour éviter le clignotement
+// Availability, debounced for 350 ms to avoid flickering
 const has = (id: string) =>
   id === 'events' ? props.eventHistory.length > 0 : Boolean(modules.value[id] || widgetData.value[id])
 const signature = computed(() => widgets.map((w) => Number(has(w.id))).join(''))
@@ -395,9 +382,9 @@ const frozen = ref({ ...counts.value })
 const filterOptions = computed(() => {
   const c = filterOpen.value ? frozen.value : counts.value
   return [
-    { value: 'all' as const, label: `Tous les modules (${c.all})` },
-    { value: 'available' as const, label: `Disponibles (${c.available})` },
-    { value: 'unavailable' as const, label: `Sans données reçues (${c.unavailable})` },
+    { value: 'all' as const, label: t('Tous les modules ({count})', { count: c.all }) },
+    { value: 'available' as const, label: t('Disponibles ({count})', { count: c.available }) },
+    { value: 'unavailable' as const, label: t('Sans données reçues ({count})', { count: c.unavailable }) },
   ]
 })
 const filterLabel = computed(() => filterOptions.value.find((o) => o.value === props.filter)?.label)
@@ -468,10 +455,10 @@ function drop(id: string) {
   <template v-if="frame">
     <div class="dashboard-title">
       <div>
-        <h2>Télémétrie en direct</h2>
+        <h2>{{ t('Télémétrie en direct') }}</h2>
         <p>{{ gameState }}</p>
       </div>
-      <span class="muted">Trame {{ (frame as any).header?.sequence ?? '—' }}</span>
+      <span class="muted">{{ t('Trame {number}', { number: (frame as any).header?.sequence ?? '—' }) }}</span>
     </div>
     <div ref="filterRoot" class="telemetry-filter-control">
       <button
@@ -497,8 +484,8 @@ function drop(id: string) {
         </button>
       </div>
     </div>
-    <p v-if="customizing" class="hint">Tous les modules sont affichés pendant la personnalisation.</p>
-    <p v-if="!arranged.length" class="empty">Aucun module affiché pour ce filtre.</p>
+    <p v-if="customizing" class="hint">{{ t('Tous les modules sont affichés pendant la personnalisation.') }}</p>
+    <p v-if="!arranged.length" class="empty">{{ t('Aucun module affiché pour ce filtre.') }}</p>
 
     <div class="dashboard">
       <section
@@ -520,13 +507,13 @@ function drop(id: string) {
               :checked="!hiddenWidgets.includes(widget.id)"
               @change="setHidden(widget.id, !($event.target as HTMLInputElement).checked)"
             />
-            Afficher
+            {{ t('Afficher') }}
           </label>
           <span class="spacer" />
           <button
             type="button"
             class="text-button"
-            :aria-label="`Déplacer ${widget.label} avant`"
+            :aria-label="t('Déplacer {name} avant', { name: t(widget.label) })"
             @click="moveBy(widget.id, -1)"
           >
             ↑
@@ -534,18 +521,20 @@ function drop(id: string) {
           <button
             type="button"
             class="text-button"
-            :aria-label="`Déplacer ${widget.label} après`"
+            :aria-label="t('Déplacer {name} après', { name: t(widget.label) })"
             @click="moveBy(widget.id, 1)"
           >
             ↓
           </button>
         </div>
 
-        <h3 class="widget-label">{{ widget.label }}</h3>
+        <h3 class="widget-label">{{ t(widget.label) }}</h3>
 
         <ul v-if="widget.id === 'events' && eventHistory.length" class="weapons">
           <li v-for="(event, index) in eventHistory" :key="index">
-            <span>{{ eventNames[event.type] || `Événement ${event.type}` }}</span>
+            <span>
+              {{ eventNames[event.type] ? t(eventNames[event.type]!) : t('Événement {type}', { type: event.type }) }}
+            </span>
             <span>{{ event.time }}</span>
           </li>
         </ul>
@@ -560,18 +549,18 @@ function drop(id: string) {
           @update:order="emit('update:metricOrder', { ...metricOrder, [widget.id]: $event })"
           @update:hidden="emit('update:hiddenMetrics', { ...hiddenMetrics, [widget.id]: $event })"
         />
-        <p v-else-if="!widgetData[widget.id]" class="empty">Aucune donnée reçue pour ce module.</p>
+        <p v-else-if="!widgetData[widget.id]" class="empty">{{ t('Aucune donnée reçue pour ce module.') }}</p>
 
         <details v-if="widgetData[widget.id]" class="telemetry-details">
-          <summary>Toutes les données</summary>
+          <summary>{{ t('Toutes les données') }}</summary>
           <TelemetryData :value="widgetData[widget.id]" />
         </details>
       </section>
     </div>
   </template>
   <section v-else class="empty-dashboard">
-    <h2>Première trame en cours de réception</h2>
-    <p>Le tableau s’affichera dès que le jeu enverra sa première trame.</p>
+    <h2>{{ t('Première trame en cours de réception') }}</h2>
+    <p>{{ t('Le tableau s’affichera dès que le jeu enverra sa première trame.') }}</p>
   </section>
 </template>
 

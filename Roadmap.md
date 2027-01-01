@@ -21,7 +21,11 @@ LONG TIME DEV :
 - ajouter verseguide ou autre pour avoir l'heure à l'emplacement du joueur
 - générer des url pour OBS avec la télémétrie
 
-  https://github.com/cig-oss/starcitizen-sdk
+https://loot-verse.com/map/data/world.json
+
+H=(12+{{wrap180}(T+60)/{15}}+24)*mod24
+
+https://github.com/cig-oss/starcitizen-sdk
 
 https://github.com/cig-oss/starcitizen-sdk/blob/6142464dc436238ea2b69ba714de5605272742ea/tools/telemetry-viewer/src/dashboard/dashboard.ts
 

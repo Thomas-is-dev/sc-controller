@@ -19,7 +19,7 @@ export function createProfileId() {
 
 export function createProfile(layout, name = 'Profil Star Citizen Controller') {
   return {
-    format: 'sc-controller-profile',
+    format: 'dashboard-profile',
     version: profileVersion,
     name: String(name).trim().slice(0, 80) || 'Profil Star Citizen Controller',
     exportedAt: new Date().toISOString(),
@@ -40,12 +40,13 @@ export function parseProfile(value) {
   const parsed = typeof value === 'string' ? JSON.parse(value) : value
   if (
     !parsed ||
-    parsed.format !== 'sc-controller-profile' ||
+    // Suffix check so that previously exported files can still be imported
+    !String(parsed.format).endsWith('-profile') ||
     parsed.version !== profileVersion ||
     !parsed.layout ||
     typeof parsed.layout !== 'object'
   ) {
-    throw new Error('Fichier de profil sc-controller invalide ou non pris en charge.')
+    throw new Error('Fichier de profil invalide ou non pris en charge.')
   }
   return createProfile(parsed.layout, parsed.name)
 }

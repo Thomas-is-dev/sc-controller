@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { intlLocale, t } from '../../i18n'
+
 const props = defineProps<{ value: unknown }>()
 
 const labels: Record<string, string> = {
@@ -126,21 +128,19 @@ const items = computed(() => {
   function visit(value: unknown, path: string[], id: string) {
     if (value == null) return
     if (Array.isArray(value)) {
-      if (!value.length) result.push({ id, label: path.join(' · '), value: 'Aucun élément' })
+      if (!value.length) result.push({ id, label: path.join(' · '), value: t('Aucun élément') })
       else value.forEach((item, index) => visit(item, [...path, String(index + 1)], `${id}.${index}`))
     } else if (typeof value === 'object') {
       for (const [key, item] of Object.entries(value)) {
-        const label = labels[key] || key.replace(/([a-z0-9])([A-Z])/g, '$1 $2')
+        const label = labels[key] ? t(labels[key]) : key.replace(/([a-z0-9])([A-Z])/g, '$1 $2')
         visit(item, [...path, label], id ? `${id}.${key}` : key)
       }
     } else {
       const formatted =
         typeof value === 'boolean'
-          ? value
-            ? 'Oui'
-            : 'Non'
+          ? t(value ? 'Oui' : 'Non')
           : typeof value === 'number'
-            ? new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 4 }).format(value)
+            ? new Intl.NumberFormat(intlLocale(), { maximumFractionDigits: 4 }).format(value)
             : String(value) || '—'
       result.push({ id, label: path.join(' · '), value: formatted })
     }
@@ -151,7 +151,7 @@ const items = computed(() => {
 </script>
 
 <template>
-  <p v-if="!items.length" class="empty">Aucune donnée transmise pour le moment.</p>
+  <p v-if="!items.length" class="empty">{{ t('Aucune donnée transmise pour le moment.') }}</p>
   <dl v-else class="telemetry-data">
     <div v-for="item in items" :key="item.id">
       <dt>{{ item.label }}</dt>

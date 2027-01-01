@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import { t } from '../../i18n'
 
 type Metric = { id: string; label: string; value: string }
 
@@ -64,7 +65,7 @@ function drop(id: string) {
 </script>
 
 <template>
-  <p v-if="!ordered.length" class="empty">Toutes les valeurs sont masquées.</p>
+  <p v-if="!ordered.length" class="empty">{{ t('Toutes les valeurs sont masquées.') }}</p>
   <dl :class="layout">
     <div
       v-for="item in ordered"
@@ -85,7 +86,7 @@ function drop(id: string) {
         <input
           type="checkbox"
           :checked="!hidden.includes(item.id)"
-          :aria-label="`Afficher ${item.label}`"
+          :aria-label="t('Afficher {name}', { name: item.label })"
           @change="setVisible(item.id, ($event.target as HTMLInputElement).checked)"
         />
 
@@ -94,7 +95,7 @@ function drop(id: string) {
         <button
           type="button"
           class="text-button"
-          :aria-label="`Déplacer ${item.label} avant`"
+          :aria-label="t('Déplacer {name} avant', { name: item.label })"
           @click="moveBy(item.id, -1)"
         >
           ↑
@@ -103,7 +104,7 @@ function drop(id: string) {
         <button
           type="button"
           class="text-button"
-          :aria-label="`Déplacer ${item.label} après`"
+          :aria-label="t('Déplacer {name} après', { name: item.label })"
           @click="moveBy(item.id, 1)"
         >
           ↓

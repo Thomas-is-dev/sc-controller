@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { useAppState } from '../../composables/useAppState'
+import { language, t } from '../../i18n'
 import type { TelemetryFrame } from '~/types/telemetry'
 
 type Action = { actionName: string; category: string; holdable: boolean }
 
-const STORAGE_KEY = 'sc-controller-passphrase'
 const MAX_HOLD = 10000
 const STATUS: Record<number, string> = {
   1: 'Envoyée',
@@ -16,19 +17,19 @@ const STATUS: Record<number, string> = {
   7: 'Bloquée par le jeu',
 }
 
-// Boutons toujours visibles
+// Always visible buttons
 const QUICK: Action[] = [
   { actionName: 'v_ifcs_speed_limiter_up', category: '', holdable: true },
   { actionName: 'v_ifcs_speed_limiter_down', category: '', holdable: true },
 ]
 const QUICK_LABELS = ['Limite +', 'Limite -']
 
-// ---------- Connexion ----------
-const config = useRuntimeConfig()
-const address = ref(`${config.public.SC_IP}:${config.public.SC_PORT}`)
-const password = ref('')
+// ---------- Connection ----------
+const { connection } = useAppState()
+const address = ref(connection.address)
+const password = ref(connection.password)
 
-// ---------- Télémétrie ----------
+// ---------- Telemetry ----------
 const frame = ref<TelemetryFrame | null>(null)
 const frameError = ref('')
 const frameLoading = ref(false)
@@ -45,11 +46,12 @@ async function getFrame() {
   try {
     const response = await fetch('/api/connect', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', 'X-App-Language': language.value },
       body: JSON.stringify({ address: address.value.trim(), password: password.value }),
       signal: active.signal,
     })
-    if (!response.ok || !response.body) throw new Error(`Connexion impossible (${response.status}).`)
+    if (!response.ok || !response.body)
+      throw new Error(t('Connexion impossible ({status}).', { status: response.status }))
 
     const reader = response.body.getReader()
     const decoder = new TextDecoder()
@@ -57,7 +59,7 @@ async function getFrame() {
 
     while (!frame.value) {
       const { value, done } = await reader.read()
-      if (done) throw new Error('Flux interrompu avant la première frame.')
+      if (done) throw new Error(t('Flux interrompu avant la première trame.'))
       pending += decoder.decode(value, { stream: true })
       const events = pending.split('\n\n')
       pending = events.pop() || ''
@@ -68,17 +70,16 @@ async function getFrame() {
         const data = lines.find((l) => l.startsWith('data: '))?.slice(6)
         if (!data) continue
         const payload = JSON.parse(data)
-        if (type === 'error') throw new Error(payload.message)
+        if (type === 'error') throw new Error(t(payload.messageKey || payload.message))
         if (type === 'frame') {
           frame.value = payload
-          console.log('Frame :', payload)
           break
         }
       }
     }
-    active.abort() // une seule frame suffit
+    active.abort() // a single frame is enough
   } catch (e) {
-    if (controller === active) frameError.value = e instanceof Error ? e.message : 'Erreur inconnue.'
+    if (controller === active) frameError.value = e instanceof Error ? e.message : t('Erreur inconnue.')
   } finally {
     if (controller === active) frameLoading.value = false
   }
@@ -104,12 +105,12 @@ const groups = computed(() => {
   return result
 })
 
-const failure = (e: any) => e.data?.statusMessage ?? e.message ?? 'Erreur inconnue'
+const failure = (e: any) => t(e.data?.statusMessage ?? e.message ?? 'Erreur inconnue.')
 
 async function loadActions() {
   if (loading.value) return
   if (!password.value) {
-    error.value = 'Saisis la phrase secrète affichée par le jeu.'
+    error.value = t('Saisis la phrase secrète affichée par le jeu.')
     return
   }
   loading.value = true
@@ -117,31 +118,32 @@ async function loadActions() {
   try {
     const result = await $fetch<{ actions: Action[] }>('/api/actions/list', {
       method: 'POST',
+      headers: { 'X-App-Language': language.value },
       body: { address: address.value.trim(), password: password.value },
     })
     actions.value = result.actions
-    localStorage.setItem(STORAGE_KEY, password.value)
   } catch (e) {
-    error.value = `Chargement impossible : ${failure(e)}`
+    error.value = t('Chargement impossible : {message}', { message: failure(e) })
   } finally {
     loading.value = false
   }
 }
 
-async function send(actionName: Array<string>, holdMs = 0) {
+async function send(actionName: string, holdMs = 0) {
   try {
     const result = await $fetch<{ status: number; message: string }>('/api/actions/trigger', {
       method: 'POST',
+      headers: { 'X-App-Language': language.value },
       body: { address: address.value.trim(), password: password.value, actionName, holdMs },
     })
-    message.value = `${actionName.map(label).join(', ')} : ${STATUS[result.status] ?? 'Statut inconnu'}`
+    message.value = `${label(actionName)} : ${t(STATUS[result.status] ?? 'Statut inconnu')}`
   } catch (e) {
-    message.value = `${actionName.map(label).join(', ')} : ${failure(e)}`
+    message.value = `${label(actionName)} : ${failure(e)}`
   }
 }
 
-// ---------- Appui / maintien ----------
-// Appui court = clic, appui long = maintien (envoyé au relâchement)
+// ---------- Press / hold ----------
+// Short press = tap, long press = hold (sent on release)
 let start = 0
 let pointer = -1
 let timer: ReturnType<typeof setTimeout> | undefined
@@ -164,7 +166,7 @@ function finish() {
   if (!name) return
   const duration = Math.min(Math.round(performance.now() - start), MAX_HOLD)
   cancel()
-  send([name], duration < 300 ? 0 : duration)
+  send(name, duration < 300 ? 0 : duration)
 }
 
 function cancel() {
@@ -173,13 +175,12 @@ function cancel() {
   pointer = -1
 }
 
-// Les boutons maintenables passent par le pointeur ; detail === 0 signifie clavier
+// Holdable buttons are handled by pointer events; detail === 0 means keyboard activation
 function click(e: MouseEvent, a: Action) {
-  if (!a.holdable || e.detail === 0) send([a.actionName])
+  if (!a.holdable || e.detail === 0) send(a.actionName)
 }
 
 onMounted(() => {
-  password.value = localStorage.getItem(STORAGE_KEY) || String(config.public.SC_PASSPHRASE || '')
   if (password.value) getFrame()
   loadActions()
 })
@@ -198,10 +199,10 @@ onBeforeUnmount(() => {
 <template>
   <section class="panel">
     <div class="bar">
-      <input v-model="address" aria-label="Adresse du jeu" placeholder="127.0.0.1:2942" />
-      <input v-model="password" type="password" aria-label="Phrase secrète" placeholder="Phrase secrète" />
+      <input v-model="address" :aria-label="t('Adresse du jeu')" placeholder="127.0.0.1:2942" />
+      <input v-model="password" type="password" :aria-label="t('Phrase secrète')" :placeholder="t('Phrase secrète')" />
       <button type="button" :disabled="loading" @click="refresh">
-        {{ loading || frameLoading ? 'Actualisation…' : 'Actualiser' }}
+        {{ t(loading || frameLoading ? 'Actualisation…' : 'Actualiser') }}
       </button>
     </div>
 
@@ -218,17 +219,22 @@ onBeforeUnmount(() => {
         @click="click($event, a)"
         @contextmenu.prevent
       >
-        {{ QUICK_LABELS[i] }}
+        {{ t(QUICK_LABELS[i]!) }}
       </button>
     </div>
 
-    <input v-model="search" type="search" aria-label="Rechercher" placeholder="Rechercher : porte, vtol, power…" />
+    <input
+      v-model="search"
+      type="search"
+      :aria-label="t('Rechercher')"
+      :placeholder="t('Rechercher : porte, vtol, power…')"
+    />
 
     <p v-if="error" role="alert">{{ error }}</p>
-    <p class="status" aria-live="polite">{{ message || 'Appui long pour maintenir les boutons marqués ●' }}</p>
+    <p class="status" aria-live="polite">{{ message || t('Appui long pour maintenir les boutons marqués ●') }}</p>
 
     <details v-for="(items, category) in groups" :key="category" :open="!!search">
-      <summary>{{ category }} ({{ items.length }})</summary>
+      <summary>{{ t(String(category)) }} ({{ items.length }})</summary>
       <div class="grid">
         <button
           v-for="a in items"
@@ -248,10 +254,12 @@ onBeforeUnmount(() => {
       </div>
     </details>
 
-    <p v-if="frameError" role="alert">Télémétrie : {{ frameError }}</p>
-    <p v-if="frame">Lieu : {{ frame.actor?.state?.location?.hierarchy[3]?.displayName ?? 'inconnu' }}</p>
+    <p v-if="frameError" role="alert">{{ t('Télémétrie : {message}', { message: frameError }) }}</p>
+    <p v-if="frame">
+      {{ t('Lieu : {place}', { place: frame.actor?.state?.location?.hierarchy?.[3]?.displayName ?? t('inconnu') }) }}
+    </p>
     <details v-if="frame">
-      <summary>Frame complète</summary>
+      <summary>{{ t('Trame complète') }}</summary>
       <pre>{{ JSON.stringify(frame, null, 2) }}</pre>
     </details>
   </section>

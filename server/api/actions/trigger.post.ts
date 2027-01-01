@@ -1,5 +1,6 @@
 import { grpcError, readLocalCredentials } from '../../utils/local-request'
 import { listActions, triggerAction } from '../../utils/telemetry.mjs'
+import { serverMessage } from '../../utils/messages'
 
 export default defineEventHandler(async (event) => {
   const { address, password, actionName, holdMs } = await readLocalCredentials(event)
@@ -12,7 +13,7 @@ export default defineEventHandler(async (event) => {
     holdMs < 0 ||
     holdMs > 10000
   ) {
-    throw createError({ statusCode: 400, statusMessage: 'Action ou durée invalide.' })
+    throw createError({ statusCode: 400, statusMessage: serverMessage(event, 'Action ou durée invalide.') })
   }
 
   let actions: { actionName: string; holdable: boolean }[]
@@ -20,15 +21,18 @@ export default defineEventHandler(async (event) => {
     const result = await listActions(address, password)
     actions = result.actions
   } catch (error) {
-    grpcError(error)
+    grpcError(event, error)
   }
   const action = actions.find((item) => item.actionName === actionName)
   if (!action || (holdMs > 0 && !action.holdable)) {
-    throw createError({ statusCode: 400, statusMessage: 'Action non disponible ou maintien non autorisé.' })
+    throw createError({
+      statusCode: 400,
+      statusMessage: serverMessage(event, 'Action non disponible ou maintien non autorisé.'),
+    })
   }
   try {
     return await triggerAction(address, password, actionName, holdMs)
   } catch (error) {
-    grpcError(error)
+    grpcError(event, error)
   }
 })

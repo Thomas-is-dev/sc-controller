@@ -1,5 +1,6 @@
 import { onMounted, ref, watch, type Ref } from 'vue'
-import { createProfile, createProfileId, parseProfile, uniqueProfileName } from '../utils/profiles.mjs'
+import { t } from '../i18n'
+import { createProfile, createProfileId, parseProfile, uniqueProfileName } from '../utils/layout-profiles.mjs'
 
 export interface ProfileLayout {
   widgetOrder: string[]
@@ -15,7 +16,7 @@ export interface ProfileLayout {
 type Profile = { id: string; name: string; layout: ProfileLayout }
 type LayoutRefs = { [K in keyof ProfileLayout]: Ref<ProfileLayout[K]> }
 
-export function useProfiles(
+export function useLayoutProfiles(
   keys: { library: string; active: string; legacyLayout: string },
   widgetIds: string[],
   layout: LayoutRefs,
@@ -96,13 +97,13 @@ export function useProfiles(
     const used = profiles.value.filter((item) => item.id !== profile.id).map((item) => item.name)
     profile.name = uniqueProfileName(cleanName, used)
     save()
-    message.value = `Profil « ${profile.name} » renommé.`
+    message.value = t('Profil « {name} » renommé.', { name: profile.name })
   }
   function resetToDefault() {
     activeProfileId.value = 'default'
     localStorage.setItem(keys.active, 'default')
     applyLayout()
-    message.value = 'Disposition par défaut restaurée.'
+    message.value = t('Disposition par défaut restaurée.')
   }
   function select(id: string) {
     if (id === 'default') return resetToDefault()
@@ -111,15 +112,15 @@ export function useProfiles(
     activeProfileId.value = profile.id
     localStorage.setItem(keys.active, profile.id)
     applyLayout(profile.layout)
-    message.value = `Profil « ${profile.name} » activé.`
+    message.value = t('Profil « {name} » activé.', { name: profile.name })
   }
   function exportActive() {
-    const name = profiles.value.find((profile) => profile.id === activeProfileId.value)?.name || 'Par défaut'
+    const name = profiles.value.find((profile) => profile.id === activeProfileId.value)?.name || t('Par défaut')
     const blob = new Blob([JSON.stringify(createProfile(currentLayout(), name), null, 2)], { type: 'application/json' })
     const url = URL.createObjectURL(blob)
     const link = document.createElement('a')
     link.href = url
-    link.download = `${name.replace(/[^\p{L}\p{N}-]+/gu, '-') || 'sc-controller-profile'}.json`
+    link.download = `${name.replace(/[^\p{L}\p{N}-]+/gu, '-') || 'profile'}.json`
     link.click()
     URL.revokeObjectURL(url)
   }
@@ -144,9 +145,9 @@ export function useProfiles(
       select(imported[imported.length - 1]!.id)
     }
     message.value = errors.length
-      ? `Fichiers ignorés : ${errors.join(', ')}`
+      ? t('Fichiers ignorés : {files}', { files: errors.join(', ') })
       : imported.length
-        ? `${imported.length} profil(s) importé(s).`
+        ? t('{count} profil(s) importé(s).', { count: imported.length })
         : ''
     input.value = ''
   }
@@ -156,7 +157,7 @@ export function useProfiles(
     profiles.value = profiles.value.filter((item) => item.id !== profile.id)
     save()
     resetToDefault()
-    message.value = `Profil « ${profile.name} » supprimé. Disposition par défaut restaurée.`
+    message.value = t('Profil « {name} » supprimé. Disposition par défaut restaurée.', { name: profile.name })
   }
 
   watch(
@@ -181,7 +182,7 @@ export function useProfiles(
           save()
         }
       } catch {
-        message.value = 'Impossible d’enregistrer la disposition dans ce navigateur.'
+        message.value = t('Impossible d’enregistrer la disposition dans ce navigateur.')
       }
     },
   )
@@ -204,7 +205,7 @@ export function useProfiles(
       activeProfileId.value = active?.id || 'default'
       applyLayout(active?.layout || JSON.parse(localStorage.getItem(keys.legacyLayout) || '{}'))
     } catch {
-      message.value = 'Impossible de lire les préférences enregistrées dans ce navigateur.'
+      message.value = t('Impossible de lire les préférences enregistrées dans ce navigateur.')
     }
     ready = true
   })
