@@ -37,9 +37,9 @@ export default defineNuxtConfig({
 
   runtimeConfig: {
     public: {
-      SC_IP: process.env.SC_IP,
-      SC_PORT: process.env.SC_PORT,
-      SC_PASSPHRASE: process.env.SC_PASSPHRASE,
+      SC_IP: '',
+      SC_PORT: '',
+      SC_PASSPHRASE: '',
     },
     algoliaApiKey: '',
   },
