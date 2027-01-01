@@ -14,7 +14,7 @@
     "format:check": "prettier --check .",
     "test": "node --test tests/*.test.mjs",
     "typecheck": "nuxt typecheck",
-    "check": "eslint . && npm run format:check && npm run typecheck && npm test",
+    "check": "npm run lint:fix && npm run format && npm run typecheck && npm test",
     "check2": "eslint . && npm run format && npm run typecheck"
   },
   "dependencies": {

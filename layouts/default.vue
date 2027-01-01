@@ -26,7 +26,7 @@ useHead(() => ({
 <template>
   <div class="app" :class="{ 'connection-screen': showConnectionScreen }">
     <main>
-      <template v-if="showConnectionScreen">
+      <template v-if="showConnectionScreen && app.languageReady">
         <h1 class="connection-project-title">{{ config.title }}</h1>
         <LanguageSelect />
         <ConnectionPanel
@@ -42,6 +42,8 @@ useHead(() => ({
           @update-remember="connection.updateRemember($event)"
           @toggle-password="connection.showPassword = !connection.showPassword"
         />
+
+        <!-- Test button for connection screen -->
         <NuxtLink to="/test" class="secondary connection-test-button">
           {{ t('Test') }}
         </NuxtLink>

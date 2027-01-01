@@ -1,4 +1,4 @@
-import { inject, onMounted, provide, reactive, type InjectionKey } from 'vue'
+import { inject, onMounted, provide, reactive, ref, type InjectionKey } from 'vue'
 import { restoreLanguage } from '../i18n'
 import { useActionBoard } from './useActionBoard'
 import { useActionProfiles } from './useActionProfiles'
@@ -10,8 +10,12 @@ import { useWakeLock } from './useWakeLock'
 
 function createAppState() {
   const { public: env } = useRuntimeConfig()
+  const languageReady = ref(false)
   // Registered first: the language must be ready before the session is restored.
-  onMounted(restoreLanguage)
+  onMounted(() => {
+    restoreLanguage()
+    languageReady.value = true
+  })
 
   const layout = useDashboardLayout()
   const actionProfiles = useActionProfiles()
@@ -33,7 +37,7 @@ function createAppState() {
   const cardDrag = useCardDrag(board)
   const wakeLock = reactive(useWakeLock())
 
-  return reactive({ connection, layout, actionProfiles, gameActions, board, cardDrag, wakeLock })
+  return reactive({ languageReady, connection, layout, actionProfiles, gameActions, board, cardDrag, wakeLock })
 }
 
 const key: InjectionKey<ReturnType<typeof createAppState>> = Symbol('app-state')

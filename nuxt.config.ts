@@ -21,10 +21,6 @@ export default defineNuxtConfig({
     head: {
       meta: [
         {
-          name: 'description',
-          content: 'Connexion à la télémétrie Star Citizen.',
-        },
-        {
           name: 'theme-color',
           content: '#0a0e13',
         },

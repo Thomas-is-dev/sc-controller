@@ -38,8 +38,8 @@ const renderer = createRenderer({
   nextSibling: (node) => node.parent?.children[node.parent.children.indexOf(node) + 1] ?? null,
 })
 
-function setup(t, status, tab) {
-  const state = reactive({ connection: { status } })
+function setup(t, status, tab, languageReady = true) {
+  const state = reactive({ connection: { status }, languageReady })
   const route = reactive({ params: { tab } })
   const component = (name) => ({ render: () => h('div', { 'data-test': name }) })
   const stub = (name) => ({ __esModule: true, default: component(name) })
@@ -107,6 +107,23 @@ test('a direct tab link stays selected while waiting for a connection', async (t
   assert.equal(route.params.tab, 'actions')
   assert.ok(find((node) => node.props?.['data-test'] === 'sidebar'))
   assert.ok(find((node) => node.props?.['data-test'] === 'page'))
+})
+
+test('the connection screen waits until the saved language is restored', async (t) => {
+  const { state, find, language } = setup(t, 'disconnected', 'actions', false)
+  assert.equal(
+    find((node) => node.props?.['data-test'] === 'connection'),
+    undefined,
+  )
+  assert.equal(
+    find((node) => node.props?.['data-test'] === 'language'),
+    undefined,
+  )
+  language.value = 'en'
+  state.languageReady = true
+  await nextTick()
+  assert.ok(find((node) => node.props?.['data-test'] === 'connection'))
+  assert.ok(find((node) => node.props?.['data-test'] === 'language'))
 })
 
 test('the title follows the visible screen and language', async (t) => {
