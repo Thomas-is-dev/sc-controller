@@ -17,7 +17,7 @@ Le bouton **Test**, en haut à gauche de l'écran de connexion, ouvre la page de
 
 Chaque onglet dispose d'une adresse permanente : `/telemetry`, `/actions`, `/hybrid`, `/mining`, `/test` ou `/options`. La page `/test` est indépendante et ne lance pas de connexion ; les autres onglets s'affichent après connexion. Une session active est rétablie au retour dans l'application.
 
-La page de test recherche les lieux dans les données publiques de [Loot Verse](https://loot-verse.com/map/) et estime leur heure solaire locale à partir de son modèle temporel. Une connexion Internet et une horloge système correcte sont nécessaires ; l'heure est indiquée comme indisponible pour les lieux spatiaux ou lorsque les données nécessaires manquent.
+La page de test recherche les lieux dans les données publiques de [Loot Verse](https://loot-verse.com/map/) et estime leur heure solaire locale à partir de son modèle temporel. Les données sont conservées sur le serveur pendant 24 h dans `.data/world-cache`, même après un redémarrage. Après expiration, une connexion Internet est nécessaire pour vérifier le fichier, via l'ETag si disponible ; les champs `game` et `made` des données mises à jour sont comparés aux précédents. L'heure est indiquée comme indisponible pour les lieux spatiaux ou lorsque les données nécessaires manquent, et dépend de l'horloge système.
 
 Elle affiche aussi le temps réel restant avant le prochain passage au jour ou à la nuit. Le calcul ne prend pas en compte le relief ni l'atmosphère ; certains lieux n'ont pas de transition prévue par ce modèle.
 
@@ -27,13 +27,13 @@ Elle affiche aussi le temps réel restant avant le prochain passage au jour ou �
 docker compose up --build
 ```
 
-Ouvrir `http://127.0.0.1:3000`. Compose publie le port uniquement sur l’interface de boucle locale de la machine.
+Ouvrir `http://127.0.0.1:3000`. Compose publie le port uniquement sur l’interface de boucle locale de la machine. Le cache des données est conservé dans le volume Docker `sc-controller-data`.
 
 L'adresse par défaut est `127.0.0.1:2942` ; seules les adresses `127.0.0.1` sont acceptées. Saisir la phrase secrète et cliquer sur **Se connecter**. Le flux gRPC reste ouvert jusqu'à la déconnexion ou la fermeture de l'onglet. Les valeurs sont mises à jour en direct ; un tiret indique une donnée non disponible. Certaines données ne sont présentes qu'en jeu, dans un véhicule ou lorsqu'un contrat est suivi. Pour les FPS et la latence, activer également **Game Telemetry Debug Info** dans le jeu.
 
 Après connexion, le panneau disparaît automatiquement. **Connexion**, à côté de l'état dans l'en-tête, permet de le rouvrir et d'accéder à **Se déconnecter**.
 
-Après F5, l'onglet rétablit le flux et la section ouverte automatiquement. Cette reconnexion ouvre un nouveau flux : le jeu doit toujours être accessible et la phrase secrète valide. En cas d'erreur temporaire au démarrage, deux nouvelles tentatives sont effectuées. Si le flux échoue, la session reste disponible pour un nouvel essai après F5 ; le message affiché indique la cause. **Se déconnecter** ou **Oublier la phrase secrète** annule la reconnexion automatique.
+Après F5, l'onglet rétablit le flux et la section ouverte automatiquement. Cette reconnexion ouvre un nouveau flux : le jeu doit toujours être accessible et la phrase secrète valide. En cas d'erreur temporaire au démarrage, une nouvelle tentative est effectuée, puis la reconnexion s'arrête après deux échecs. Si le flux échoue, la session reste disponible pour un nouvel essai après F5 ; le message affiché indique la cause. **Se déconnecter** ou **Oublier la phrase secrète** annule la reconnexion automatique.
 
 La reconnexion après F5 conserve l'adresse et la phrase secrète en clair dans le stockage de session de l'onglet, même si la case de mémorisation est décochée. La case **Mémoriser sur cet appareil** enregistre en plus la phrase secrète en clair dans le stockage local du navigateur pour les prochaines visites. Ces données sont accessibles aux personnes et extensions ayant accès à ce profil ; ne pas utiliser cette fonction sur un ordinateur partagé. Pour supprimer la phrase secrète, utiliser **Oublier la phrase secrète**. La phrase secrète est transmise au serveur Nuxt local puis au jeu, mais n'est pas enregistrée par le serveur.
 

@@ -19,6 +19,7 @@ export const en: Record<string, string> = {
   'Ex. Lorville, Area18…': 'E.g. Lorville, Area18…',
   'Chargement des lieux…': 'Loading locations…',
   'Impossible de charger les lieux depuis Loot Verse.': 'Unable to load locations from Loot Verse.',
+  'Données des lieux invalides.': 'Invalid location data.',
   Réessayer: 'Retry',
   'Aucun lieu trouvé.': 'No locations found.',
   'Heure locale estimée': 'Estimated local time',

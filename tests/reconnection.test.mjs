@@ -105,6 +105,21 @@ test('restoring retries transient failures without losing the saved session', as
   assert.equal(localStorage.getItem('passphrase'), null)
 })
 
+test('restoring stops after two failed attempts', async (t) => {
+  let attempts = 0
+  const state = mount(t, async () => {
+    attempts++
+    return response('error', { message: 'Service indisponible.', retryable: true })
+  })
+
+  await waitFor(() => state.status === 'disconnected')
+  assert.equal(attempts, 2)
+  assert.equal(state.errorMessage, 'Service indisponible.')
+  assert.ok(sessionStorage.getItem('session'))
+  await new Promise((resolve) => setTimeout(resolve, 1100))
+  assert.equal(attempts, 2)
+})
+
 test('authentication failure keeps the session but does not retry, and logout clears it', async (t) => {
   let attempts = 0
   const state = mount(t, async () => {

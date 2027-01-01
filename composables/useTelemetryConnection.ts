@@ -7,6 +7,7 @@ type EventEntry = { type: number; time: string }
 
 const storageKey = 'passphrase'
 const sessionKey = 'session'
+const maxRestoreAttempts = 2
 
 export function useTelemetryConnection(defaults: { address: string; password: string }, onReset: () => void) {
   const address = ref(defaults.address)
@@ -92,7 +93,7 @@ export function useTelemetryConnection(defaults: { address: string; password: st
     status.value = 'connecting'
 
     // Retries only apply when restoring a session that has not received any frame yet
-    for (let attempt = 0; ; attempt++) {
+    for (let attempt = 1; ; attempt++) {
       let receivedFrame = false
       let retryable = true
       try {
@@ -165,7 +166,7 @@ export function useTelemetryConnection(defaults: { address: string; password: st
       } catch (error: unknown) {
         if (active.signal.aborted || controller !== active) return
         const message = error instanceof Error ? error.message : t('Connexion impossible.')
-        if (!restoring || receivedFrame || !retryable || attempt >= 2) {
+        if (!restoring || receivedFrame || !retryable || attempt >= maxRestoreAttempts) {
           errorMessage.value = message
           disconnect(false)
           return

@@ -11,6 +11,12 @@ export default defineNuxtConfig({
     buildDir: '.nuxt-build',
   },
 
+  nitro: {
+    storage: {
+      'world-cache': { driver: 'fsLite', base: './.data/world-cache' },
+    },
+  },
+
   app: {
     head: {
       meta: [
