@@ -1,4 +1,4 @@
-﻿<script setup lang="ts">
+<script setup lang="ts">
 import { useHead } from '#imports'
 import { config } from './config/app'
 import { language, t } from './i18n'
