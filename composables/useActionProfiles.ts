@@ -53,6 +53,11 @@ export function useActionProfiles() {
     setOrder(next)
   }
 
+  function snapshot() {
+    const previous = [...order.value]
+    return () => setOrder(previous)
+  }
+
   const restoreOrder = () => setOrder([...defaultOrder])
 
   onMounted(() => {
@@ -82,5 +87,5 @@ export function useActionProfiles() {
     }
   })
 
-  return reactive({ selected, debugMode, colors, ordered, select, setColor, reorder, restoreOrder })
+  return reactive({ selected, debugMode, colors, ordered, select, setColor, reorder, snapshot, restoreOrder })
 }

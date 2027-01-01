@@ -1,5 +1,16 @@
-import { nextTick, reactive, ref } from 'vue'
-import type { useActionBoard } from './useActionBoard'
+import { nextTick, onBeforeUnmount, reactive, ref } from 'vue'
+
+type DragBoard<Id extends string> = {
+  move: (source: Id, target: Id) => void
+  snapshot: () => () => void
+  moveToCategory?: (source: Id, category: string) => void
+}
+
+type DragOptions<Id extends string> = {
+  itemAttribute: 'data-action' | 'data-action-profile'
+  resolveId: (value: string) => Id | undefined
+  ghostClass?: string
+}
 
 const longPressMs = 250
 const thresholdPx = 6
@@ -27,9 +38,6 @@ function scrollParent(element: Element) {
   return document.scrollingElement
 }
 
-const findCard = (actionName: string) =>
-  document.querySelector<HTMLElement>(`[data-action="${CSS.escape(actionName)}"]`)
-
 /** Swallows the click that the browser fires after a drag, so that the action is not triggered. */
 function suppressClick() {
   const stop = (event: Event) => {
@@ -40,15 +48,17 @@ function suppressClick() {
   setTimeout(() => window.removeEventListener('click', stop, true), 50)
 }
 
-/** Pointer-based drag and drop of the action cards (mouse, pen and long press on touch screens). */
-export function useCardDrag(board: ReturnType<typeof useActionBoard>) {
-  const dragged = ref<string | null>(null)
+/** Pointer-based drag and drop (mouse, pen and long press on touch screens). */
+export function useCardDrag<Id extends string>(board: DragBoard<Id>, options: DragOptions<Id>) {
+  const dragged = ref<Id | null>(null)
   /** Card or category that receives the action on release (another category, in debug mode). */
   const target = ref('')
   let session: AbortController | null = null
   let removeGhost: (() => void) | null = null
+  let cancelActive: (() => void) | null = null
+  const findCard = (id: Id) => document.querySelector<HTMLElement>(`[${options.itemAttribute}="${CSS.escape(id)}"]`)
 
-  function press(event: PointerEvent, actionName: string, label: string) {
+  function press(event: PointerEvent, actionName: Id, label: string) {
     if (session || event.button !== 0 || !event.isPrimary) return
     if ((event.target as HTMLElement).closest('input, label, .text-button')) return
     removeGhost?.()
@@ -74,6 +84,7 @@ export function useCardDrag(board: ReturnType<typeof useActionBoard>) {
       const rect = card.getBoundingClientRect()
       offset = { x: start.x - rect.left, y: start.y - rect.top }
       ghost = document.body.appendChild(createGhost(card, label))
+      if (options.ghostClass) ghost.classList.add(options.ghostClass)
       document.body.classList.add('is-card-dragging')
       dragged.value = actionName
       restore = board.snapshot()
@@ -93,17 +104,20 @@ export function useCardDrag(board: ReturnType<typeof useActionBoard>) {
     }
 
     function hover() {
-      const hit = document.elementFromPoint(x, y)?.closest<HTMLElement>('[data-action], [data-drop-category]')
+      const selector = `[${options.itemAttribute}]${board.moveToCategory ? ', [data-drop-category]' : ''}`
+      const hit = document.elementFromPoint(x, y)?.closest<HTMLElement>(selector)
       // Cards still sliding into place would make the order flicker
       if (hit?.classList.contains('sort-move')) return
+      const rawId = hit?.getAttribute(options.itemAttribute)
+      const id = rawId ? options.resolveId(rawId) : undefined
       const category = hit?.dataset.dropCategory
-      const key = hit?.dataset.action ?? (category ? `category:${category}` : '')
+      const key = id ?? (category ? `category:${category}` : '')
       if (key === lastHit) return
       lastHit = key
       target.value = ''
       if (!key || key === actionName) return
       // Reorder live inside a grid; wait for the release to change category
-      if (hit!.dataset.action && findCard(actionName)?.parentElement === hit!.parentElement) board.move(actionName, key)
+      if (id && findCard(actionName)?.parentElement === hit!.parentElement) board.move(actionName, id)
       else target.value = key
     }
 
@@ -112,11 +126,15 @@ export function useCardDrag(board: ReturnType<typeof useActionBoard>) {
       cancelAnimationFrame(frame)
       controller.abort()
       session = null
+      cancelActive = null
       if (!ghost) return
 
       if (!drop) restore()
-      else if (target.value.startsWith('category:')) board.moveToCategory(actionName, target.value.slice(9))
-      else if (target.value) board.move(actionName, target.value)
+      else if (target.value.startsWith('category:')) board.moveToCategory?.(actionName, target.value.slice(9))
+      else {
+        const targetId = options.resolveId(target.value)
+        if (targetId) board.move(actionName, targetId)
+      }
       target.value = ''
       document.body.classList.remove('is-card-dragging')
 
@@ -128,6 +146,7 @@ export function useCardDrag(board: ReturnType<typeof useActionBoard>) {
       }
       removeGhost = done
       nextTick(() => {
+        if (removeGhost !== done) return
         const slot = findCard(actionName)
         if (!slot) return done()
         // offsetLeft/Top ignore the ongoing slide animation, unlike getBoundingClientRect
@@ -138,7 +157,8 @@ export function useCardDrag(board: ReturnType<typeof useActionBoard>) {
       })
     }
 
-    const options = { signal: controller.signal }
+    cancelActive = () => finish(false)
+    const listenerOptions = { signal: controller.signal }
     window.addEventListener(
       'pointermove',
       (move) => {
@@ -154,7 +174,7 @@ export function useCardDrag(board: ReturnType<typeof useActionBoard>) {
         position()
         hover()
       },
-      options,
+      listenerOptions,
     )
     window.addEventListener(
       'pointerup',
@@ -163,10 +183,10 @@ export function useCardDrag(board: ReturnType<typeof useActionBoard>) {
         if (ghost) suppressClick()
         finish(true)
       },
-      options,
+      listenerOptions,
     )
-    window.addEventListener('pointercancel', () => finish(false), options)
-    window.addEventListener('blur', () => finish(false), options)
+    window.addEventListener('pointercancel', () => finish(false), listenerOptions)
+    window.addEventListener('blur', () => finish(false), listenerOptions)
     window.addEventListener(
       'keydown',
       (key) => {
@@ -174,11 +194,19 @@ export function useCardDrag(board: ReturnType<typeof useActionBoard>) {
         window.addEventListener('pointerup', suppressClick, { capture: true, once: true })
         finish(false)
       },
-      options,
+      listenerOptions,
     )
-    window.addEventListener('touchmove', (move) => ghost && move.preventDefault(), { ...options, passive: false })
-    window.addEventListener('contextmenu', (menu) => menu.preventDefault(), options)
+    window.addEventListener('touchmove', (move) => ghost && move.preventDefault(), {
+      ...listenerOptions,
+      passive: false,
+    })
+    window.addEventListener('contextmenu', (menu) => menu.preventDefault(), listenerOptions)
   }
+
+  onBeforeUnmount(() => {
+    cancelActive?.()
+    removeGhost?.()
+  })
 
   return reactive({ dragged, target, press })
 }

@@ -34,7 +34,7 @@ function createAppState() {
     },
   )
   const board = useActionBoard(layout, gameActions, actionProfiles)
-  const cardDrag = useCardDrag(board)
+  const cardDrag = useCardDrag(board, { itemAttribute: 'data-action', resolveId: (id) => id })
   const wakeLock = reactive(useWakeLock())
 
   return reactive({ languageReady, connection, layout, actionProfiles, gameActions, board, cardDrag, wakeLock })

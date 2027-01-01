@@ -1808,13 +1808,15 @@ button:disabled {
 }
 
 /* Empty slot showing where the card will land */
-.action-card[data-action].dragging {
+.action-card[data-action].dragging,
+.action-profile-button.dragging {
   border: 2px dashed color-mix(in srgb, var(--profile-color) 70%, #fff);
   background: color-mix(in srgb, var(--profile-color) 22%, #11161d);
   animation: drag-slot-pulse 1.1s ease-in-out infinite alternate;
 }
 
-.action-card[data-action].dragging > * {
+.action-card[data-action].dragging > *,
+.action-profile-button.dragging > * {
   visibility: hidden;
 }
 
@@ -1884,12 +1886,20 @@ button:disabled {
   opacity: 0.8;
 }
 
+.profile-drag-ghost > div {
+  gap: 2px;
+  padding: 3px;
+  border-radius: 9px;
+  font-size: 10px;
+}
+
 .card-drag-ghost.settling > div {
   transform: none;
   transition: transform 0.2s;
 }
 
-.actions-grid > .sort-move {
+.actions-grid > .sort-move,
+.action-profile-button.sort-move {
   transition: transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
@@ -1909,11 +1919,13 @@ button:disabled {
 
 @media (prefers-reduced-motion: reduce) {
   .action-card.dragging,
+  .action-profile-button.dragging,
   .card-drag-ghost > div {
     animation: none !important;
   }
 
   .actions-grid > .sort-move,
+  .action-profile-button.sort-move,
   .card-drag-ghost.settling {
     transition: none;
   }

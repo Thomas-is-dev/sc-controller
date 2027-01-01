@@ -111,3 +111,21 @@ test('saved profile preferences are restored and invalid entries ignored', (t) =
   state.restoreOrder()
   assert.equal(state.ordered[0].id, 'pilot')
 })
+
+test('cancelling a profile drag restores and persists the previous order', (t) => {
+  stubGlobals(t, { localStorage: storage() })
+  const state = mount(t, useActionProfiles)
+  const original = state.ordered.map((profile) => profile.id)
+  const restore = state.snapshot()
+  state.reorder('pilot', 'foot')
+  assert.notDeepEqual(
+    state.ordered.map((profile) => profile.id),
+    original,
+  )
+  restore()
+  assert.deepEqual(
+    state.ordered.map((profile) => profile.id),
+    original,
+  )
+  assert.deepEqual(JSON.parse(localStorage.getItem('action-profile-order')), original)
+})
