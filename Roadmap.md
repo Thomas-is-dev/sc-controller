@@ -1,4 +1,5 @@
 TO DO :
+
 - Visuel pour chaque Widget
 - finir l'affichage desktop/tablette
 - Add Option : agrandir ou réduire la taille du texte
@@ -13,11 +14,12 @@ TO DO :
 -
 
 LONG TIME DEV :
+
 - ajouter verseguide ou autre pour avoir l'heure à l'emplacement du joueur
 - générer des url pour OBS avec la télémétrie
 
 BUGS :
-- 
+-
 
 https://loot-verse.com/map/data/world.json
 
