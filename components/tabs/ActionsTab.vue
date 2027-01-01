@@ -13,11 +13,6 @@ const dragColor = computed(() =>
 )
 
 const shownCount = computed(() => board.groups.reduce((count, group) => count + group.items.length, 0))
-const gridStyle = computed(() => {
-  const count = board.profileActions.length
-  const columns = Math.max(1, Math.ceil(Math.sqrt(count)))
-  return { '--profile-columns': String(columns), '--profile-rows': String(Math.max(1, Math.ceil(count / columns))) }
-})
 
 watch(
   () => connection.status,
@@ -105,7 +100,7 @@ watch(
             </TransitionGroup>
           </section>
         </template>
-        <TransitionGroup v-else name="sort" tag="div" class="actions-grid profile-actions-grid" :style="gridStyle">
+        <TransitionGroup v-else name="sort" tag="div" class="actions-grid profile-actions-grid">
           <ActionCard v-for="action in board.profileActions" :key="action.actionName" :action="action" />
         </TransitionGroup>
       </template>

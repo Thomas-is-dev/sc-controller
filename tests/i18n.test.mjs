@@ -28,7 +28,7 @@ const serverMessages = [
 ]
 
 test('every French text has an English translation', () => {
-  const files = ['app.vue', ...['components', 'composables', 'config', 'server'].flatMap(sources)]
+  const files = ['app.vue', ...['components', 'composables', 'config', 'layouts', 'pages', 'server'].flatMap(sources)]
   const missing = new Set()
   for (const file of files) {
     const content = readFileSync(`${root}${file}`, 'utf8')

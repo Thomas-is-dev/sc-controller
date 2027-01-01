@@ -13,6 +13,14 @@ npm run dev
 
 Ouvrir l'adresse locale affichée par Nuxt, généralement `http://127.0.0.1:3000`. Démarrer le jeu et entrer dans l'univers, puis activer **Game Telemetry** dans **Options > Comms, FOIP, VR & Head Tracking**. Copier **Game Telemetry Passphrase** depuis ce même écran.
 
+Le bouton **Test**, en haut à gauche de l'écran de connexion, ouvre la page de test sans connexion au jeu.
+
+Chaque onglet dispose d'une adresse permanente : `/telemetry`, `/actions`, `/hybrid`, `/mining`, `/test` ou `/options`. La page `/test` est indépendante et ne lance pas de connexion ; les autres onglets s'affichent après connexion. Une session active est rétablie au retour dans l'application.
+
+La page de test recherche les lieux dans les données publiques de [Loot Verse](https://loot-verse.com/map/) et estime leur heure solaire locale à partir de son modèle temporel. Une connexion Internet et une horloge système correcte sont nécessaires ; l'heure est indiquée comme indisponible pour les lieux spatiaux ou lorsque les données nécessaires manquent.
+
+Elle affiche aussi le temps réel restant avant le prochain passage au jour ou à la nuit. Le calcul ne prend pas en compte le relief ni l'atmosphère ; certains lieux n'ont pas de transition prévue par ce modèle.
+
 ### Avec Docker
 
 ```sh
@@ -47,9 +55,10 @@ Le décodeur utilise le schéma de télémétrie SDK v1 ; les schémas peuvent c
 
 | Emplacement                   | Contenu                                                               |
 | ----------------------------- | --------------------------------------------------------------------- |
-| `app.vue`                     | Assemblage : écran de connexion, barre latérale, onglet actif         |
+| `app.vue` et `layouts/`       | Assemblage : écran de connexion, barre latérale, onglet actif         |
 | `config/`                     | Titre, onglets, profils d'actions et cartes de télémétrie             |
 | `components/tabs/`            | Un composant par onglet                                               |
+| `pages/`                      | Routes des onglets                                                    |
 | `components/layout/`          | Barre latérale, choix de la langue, « À propos »                      |
 | `components/connection/`      | Écran de connexion                                                    |
 | `components/telemetry/`       | Cartes et valeurs de télémétrie                                       |

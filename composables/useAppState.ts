@@ -1,4 +1,4 @@
-import { inject, onMounted, provide, reactive, ref, type InjectionKey } from 'vue'
+import { inject, onMounted, provide, reactive, type InjectionKey } from 'vue'
 import { restoreLanguage } from '../i18n'
 import { useActionBoard } from './useActionBoard'
 import { useActionProfiles } from './useActionProfiles'
@@ -10,8 +10,6 @@ import { useWakeLock } from './useWakeLock'
 
 function createAppState() {
   const { public: env } = useRuntimeConfig()
-  const tab = ref('telemetry')
-
   // Registered first: the language must be ready before the session is restored.
   onMounted(restoreLanguage)
 
@@ -19,7 +17,6 @@ function createAppState() {
   const actionProfiles = useActionProfiles()
   const connection = useTelemetryConnection(
     { address: `${env.SC_IP}:${env.SC_PORT}`, password: String(env.SC_PASSPHRASE ?? '') },
-    tab,
     () => gameActions.reset(),
   )
   const gameActions = useGameActions(
@@ -36,7 +33,7 @@ function createAppState() {
   const cardDrag = useCardDrag(board)
   const wakeLock = reactive(useWakeLock())
 
-  return reactive({ tab, connection, layout, actionProfiles, gameActions, board, cardDrag, wakeLock })
+  return reactive({ connection, layout, actionProfiles, gameActions, board, cardDrag, wakeLock })
 }
 
 const key: InjectionKey<ReturnType<typeof createAppState>> = Symbol('app-state')

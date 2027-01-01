@@ -38,31 +38,29 @@ const statusLabel = computed(
     </div>
 
     <span class="sidebar-caption">MENU</span>
-    <button
+    <NuxtLink
       v-for="item in mainTabs"
       :key="item.id"
-      type="button"
+      :to="`/${item.id}`"
       :class="{ selected: activeTab.id === item.id }"
       :aria-current="activeTab.id === item.id ? 'page' : undefined"
-      @click="app.tab = item.id"
     >
       <span class="nav-icon" aria-hidden="true">{{ item.icon }}</span>
       <span class="sidebar-label">{{ t(item.label) }}</span>
-    </button>
+    </NuxtLink>
 
     <div class="sidebar-divider" aria-hidden="true" />
 
-    <button
+    <NuxtLink
       v-for="item in secondaryTabs"
       :key="item.id"
-      type="button"
+      :to="`/${item.id}`"
       :class="{ selected: activeTab.id === item.id }"
       :aria-current="activeTab.id === item.id ? 'page' : undefined"
-      @click="app.tab = item.id"
     >
       <span class="nav-icon" aria-hidden="true">{{ item.icon }}</span>
       <span class="sidebar-label">{{ t(item.label) }}</span>
-    </button>
+    </NuxtLink>
     <button
       v-if="!activeTab.secondary"
       type="button"

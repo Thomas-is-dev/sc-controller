@@ -1,4 +1,4 @@
-import { onBeforeUnmount, onMounted, reactive, ref, watch, type Ref } from 'vue'
+import { onBeforeUnmount, onMounted, reactive, ref } from 'vue'
 import { intlLocale, language, t } from '../i18n'
 import type { TelemetryFrame } from '../types/telemetry'
 
@@ -8,11 +8,7 @@ type EventEntry = { type: number; time: string }
 const storageKey = 'passphrase'
 const sessionKey = 'session'
 
-export function useTelemetryConnection(
-  defaults: { address: string; password: string },
-  tab: Ref<string>,
-  onReset: () => void,
-) {
+export function useTelemetryConnection(defaults: { address: string; password: string }, onReset: () => void) {
   const address = ref(defaults.address)
   const password = ref(defaults.password)
   const remember = ref(true)
@@ -64,7 +60,6 @@ export function useTelemetryConnection(
           address: address.value.trim(),
           password: password.value,
           remember: remember.value,
-          tab: tab.value,
         }),
       )
     } catch {
@@ -203,17 +198,12 @@ export function useTelemetryConnection(
         address.value = session.address
         password.value = session.password
         remember.value = session.remember !== false
-        if (typeof session.tab === 'string') tab.value = session.tab
         connect(true)
       }
     } catch {
       storageMessage.value = t('Impossible de restaurer la session de cet onglet.')
     }
   }
-
-  watch(tab, () => {
-    if (isLive()) saveSession()
-  })
 
   onMounted(() => {
     restoreSession()

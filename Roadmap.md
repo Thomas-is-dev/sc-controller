@@ -1,25 +1,23 @@
 TO DO :
-
 - Visuel pour chaque Widget
 - finir l'affichage desktop/tablette
 - Add Option : agrandir ou réduire la taille du texte
-- finir multi langues
 - mettre un meilleur design sur la télémétrie
-- faire les tests unitaires
-- profils pour la télémétrie
+- [FAIT] profils pour la télémétrie
 - dans les actions mettre le bouton disabled si l'action est indisponible
 - mémoriser ip + passphrase
-- show/hide passphrase marche pas sur tablette
-- vider l'input de recherche en mode debug des profils quand on change de profil
+- [FAIT] vider l'input de recherche en mode debug des profils quand on change de profil
 - glisser déposer les actions sur les profils , permettre de supprimer une action d'un profil
 - simplifier les actions , alterner on et off en fonction de l'état actuel ou le toggle
 - disabled les actions en fonction de l'état du joueur
 -
 
 LONG TIME DEV :
-
 - ajouter verseguide ou autre pour avoir l'heure à l'emplacement du joueur
 - générer des url pour OBS avec la télémétrie
+
+BUGS :
+- 
 
 https://loot-verse.com/map/data/world.json
 

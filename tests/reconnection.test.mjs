@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { createRequire } from 'node:module'
 import { fileURLToPath } from 'node:url'
 import { buildSync } from 'esbuild'
-import { createRenderer, ref } from 'vue'
+import { createRenderer } from 'vue'
 
 const compiled = buildSync({
   stdin: {
@@ -74,7 +74,7 @@ function mount(t, fetch) {
   let connection
   const app = renderer.createApp({
     setup() {
-      connection = useTelemetryConnection({ address: '', password: '' }, ref('telemetry'), () => {})
+      connection = useTelemetryConnection({ address: '', password: '' }, () => {})
       return () => null
     },
   })

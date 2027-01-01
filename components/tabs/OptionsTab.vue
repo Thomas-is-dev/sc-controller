@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useRouter } from '#imports'
 import { useAppState } from '../../composables/useAppState'
 import { actionProfiles as profileDefinitions } from '../../config/action-profiles'
 import { t } from '../../i18n'
@@ -7,9 +8,10 @@ import LayoutProfileToolbar from '../layout-profiles/LayoutProfileToolbar.vue'
 const app = useAppState()
 const { layout, actionProfiles, wakeLock } = app
 const profiles = layout.profiles
+const router = useRouter()
 
 function editLayout() {
-  app.tab = 'telemetry'
+  void router.push('/telemetry')
   layout.customizing = true
 }
 </script>
