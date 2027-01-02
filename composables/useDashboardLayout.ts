@@ -11,6 +11,8 @@ export function useDashboardLayout() {
     actionOrder: ref<string[]>([]),
     hiddenActions: ref<string[]>([]),
     actionCategories: ref<Record<string, string>>({}),
+    actionProfileAdditions: ref<Record<string, string[]>>({}),
+    actionProfileRemovals: ref<Record<string, string[]>>({}),
     collapsedCategories: ref<string[]>([]),
     metricOrder: ref<Record<string, string[]>>({}),
     hiddenMetrics: ref<Record<string, string[]>>({}),

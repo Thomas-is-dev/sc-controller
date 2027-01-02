@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { useRouter } from '#imports'
 import { useAppState } from '../../composables/useAppState'
-import { actionProfiles as profileDefinitions } from '../../config/action-profiles'
 import { t } from '../../i18n'
 import LayoutProfileToolbar from '../layout-profiles/LayoutProfileToolbar.vue'
 
@@ -13,6 +12,11 @@ const router = useRouter()
 function editLayout() {
   void router.push('/telemetry')
   layout.customizing = true
+}
+
+function resetProfiles() {
+  profiles.resetAll()
+  actionProfiles.resetAll()
 }
 </script>
 
@@ -27,9 +31,6 @@ function editLayout() {
       :profiles="profiles.profiles"
       :active-profile-id="profiles.activeProfileId"
       :active-profile-name="profiles.activeName"
-      :wake-lock-supported="wakeLock.supported"
-      :keep-screen-awake="wakeLock.enabled"
-      :wake-lock-message="wakeLock.unavailableReason || ''"
       :profile-message="profiles.message"
       @select="profiles.select"
       @create="profiles.createNew"
@@ -38,24 +39,44 @@ function editLayout() {
       @import="profiles.importFiles"
       @export="profiles.exportActive"
       @delete="profiles.deleteActive"
-      @reset="profiles.resetToDefault"
-      @update:keep-screen-awake="wakeLock.enabled = $event"
+      @reset="resetProfiles"
     />
-    <div class="action-color-settings">
+    <section class="action-color-settings" :aria-label="t('Profils d’actions')">
       <h3>{{ t('Couleurs des profils d’actions') }}</h3>
-      <button type="button" class="secondary" @click="actionProfiles.restoreOrder()">
-        {{ t('Rétablir l’ordre des profils') }}
-      </button>
-      <div v-for="profile in profileDefinitions" :key="profile.id" class="action-color-row">
-        <span class="action-profile-swatch" :style="{ '--profile-color': actionProfiles.colors[profile.id] }"></span>
-        <span>{{ t(profile.label) }}</span>
-        <input
-          type="color"
-          :value="actionProfiles.colors[profile.id]"
-          :aria-label="t('Couleur du profil {name}', { name: t(profile.label) })"
-          @change="actionProfiles.setColor(profile.id, ($event.target as HTMLInputElement).value)"
-        />
+      <div class="options-actions">
+        <button type="button" class="secondary" @click="actionProfiles.restoreOrder()">
+          {{ t('Rétablir l’ordre des profils') }}
+        </button>
+        <button
+          v-if="actionProfiles.hidden.length"
+          type="button"
+          class="secondary"
+          @click="actionProfiles.restoreProfiles()"
+        >
+          {{ t('Rétablir les profils supprimés') }}
+        </button>
       </div>
-    </div>
+      <p v-if="actionProfiles.message" class="message error" role="alert">{{ actionProfiles.message }}</p>
+      <div class="action-color-grid">
+        <label v-for="profile in actionProfiles.ordered" :key="profile.id" class="action-color-row">
+          <span class="action-profile-swatch" :style="{ '--profile-color': actionProfiles.colors[profile.id] }"></span>
+          <span>{{ t(profile.label) }}</span>
+          <input
+            type="color"
+            :value="actionProfiles.colors[profile.id]"
+            :aria-label="t('Couleur du profil {name}', { name: t(profile.label) })"
+            @change="actionProfiles.setColor(profile.id, ($event.target as HTMLInputElement).value)"
+          />
+        </label>
+      </div>
+    </section>
+    <section class="options-preferences card" :aria-label="t('Préférences de l’application')">
+      <h3>{{ t('Préférences de l’application') }}</h3>
+      <label v-if="wakeLock.supported" class="checkbox">
+        <input v-model="wakeLock.enabled" type="checkbox" />
+        {{ t('Garder l’écran actif') }}
+      </label>
+      <span v-if="wakeLock.unavailableReason" class="toolbar-message">{{ wakeLock.unavailableReason }}</span>
+    </section>
   </section>
 </template>

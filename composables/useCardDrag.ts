@@ -10,6 +10,15 @@ type DragOptions<Id extends string> = {
   itemAttribute: 'data-action' | 'data-action-profile'
   resolveId: (value: string) => Id | undefined
   ghostClass?: string
+  dropZone?: {
+    selector: string
+    drop: (source: Id) => void
+  }
+  externalDrop?: {
+    selector: string
+    hover?: (source: Id, target: HTMLElement | null, x: number, y: number) => void
+    drop: (source: Id, target: HTMLElement, x: number, y: number) => void
+  }
 }
 
 const longPressMs = 250
@@ -104,6 +113,17 @@ export function useCardDrag<Id extends string>(board: DragBoard<Id>, options: Dr
     }
 
     function hover() {
+      if (options.externalDrop) {
+        const hit = document.elementFromPoint(x, y)?.closest<HTMLElement>(options.externalDrop.selector) ?? null
+        target.value = hit ? 'external' : ''
+        options.externalDrop.hover?.(actionName, hit, x, y)
+        return
+      }
+      if (options.dropZone && document.elementFromPoint(x, y)?.closest(options.dropZone.selector)) {
+        lastHit = ''
+        target.value = 'drop-zone'
+        return
+      }
       const selector = `[${options.itemAttribute}]${board.moveToCategory ? ', [data-drop-category]' : ''}`
       const hit = document.elementFromPoint(x, y)?.closest<HTMLElement>(selector)
       // Cards still sliding into place would make the order flicker
@@ -130,11 +150,16 @@ export function useCardDrag<Id extends string>(board: DragBoard<Id>, options: Dr
       if (!ghost) return
 
       if (!drop) restore()
+      else if (options.externalDrop) {
+        const hit = document.elementFromPoint(x, y)?.closest<HTMLElement>(options.externalDrop.selector)
+        if (hit) options.externalDrop.drop(actionName, hit, x, y)
+      } else if (target.value === 'drop-zone' && options.dropZone) options.dropZone.drop(actionName)
       else if (target.value.startsWith('category:')) board.moveToCategory?.(actionName, target.value.slice(9))
       else {
         const targetId = options.resolveId(target.value)
         if (targetId) board.move(actionName, targetId)
       }
+      options.externalDrop?.hover?.(actionName, null, x, y)
       target.value = ''
       document.body.classList.remove('is-card-dragging')
 

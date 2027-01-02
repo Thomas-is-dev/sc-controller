@@ -54,6 +54,14 @@ test('the hold duration is validated and ignored for non-holdable actions', asyn
   assert.equal(state.busy.v_eject, false)
 })
 
+test('a configured hold duration is sent for holdable actions', async (t) => {
+  const { state, calls } = setup(t, () => ({ status: 1, message: '' }))
+  state.holdDurations.v_eject = 1250
+  await state.run(action)
+  assert.equal(calls[0].body.holdMs, 1250)
+  assert.equal(state.holdDurations.v_eject, 1250)
+})
+
 test('server errors are shown and release the action', async (t) => {
   const { state } = setup(t, () => {
     throw { data: { statusMessage: 'Échec de l’appel gRPC.' } }

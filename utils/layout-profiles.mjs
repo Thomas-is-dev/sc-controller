@@ -28,10 +28,12 @@ export function createProfile(layout, name = 'Profil Star Citizen Controller') {
         key,
         Array.isArray(layout?.[key]) ? layout[key].filter((value) => typeof value === 'string') : [],
       ]),
-      ...['actionCategories', 'metricOrder', 'hiddenMetrics'].map((key) => [
-        key,
-        layout?.[key] && typeof layout[key] === 'object' && !Array.isArray(layout[key]) ? layout[key] : {},
-      ]),
+      ...['actionCategories', 'actionProfileAdditions', 'actionProfileRemovals', 'metricOrder', 'hiddenMetrics'].map(
+        (key) => [
+          key,
+          layout?.[key] && typeof layout[key] === 'object' && !Array.isArray(layout[key]) ? layout[key] : {},
+        ],
+      ),
     ]),
   }
 }

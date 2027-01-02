@@ -1,4 +1,5 @@
 import { onMounted, ref, watch, type Ref } from 'vue'
+import { actionProfiles } from '../config/action-profiles'
 import { t } from '../i18n'
 import { createProfile, createProfileId, parseProfile, uniqueProfileName } from '../utils/layout-profiles.mjs'
 
@@ -8,6 +9,8 @@ export interface ProfileLayout {
   actionOrder: string[]
   hiddenActions: string[]
   actionCategories: Record<string, string>
+  actionProfileAdditions: Record<string, string[]>
+  actionProfileRemovals: Record<string, string[]>
   collapsedCategories: string[]
   metricOrder: Record<string, string[]>
   hiddenMetrics: Record<string, string[]>
@@ -32,6 +35,8 @@ export function useLayoutProfiles(
     actionOrder: layout.actionOrder.value,
     hiddenActions: layout.hiddenActions.value,
     actionCategories: layout.actionCategories.value,
+    actionProfileAdditions: layout.actionProfileAdditions.value,
+    actionProfileRemovals: layout.actionProfileRemovals.value,
     collapsedCategories: layout.collapsedCategories.value,
     metricOrder: layout.metricOrder.value,
     hiddenMetrics: layout.hiddenMetrics.value,
@@ -69,6 +74,12 @@ export function useLayoutProfiles(
       value.actionCategories && typeof value.actionCategories === 'object'
         ? (value.actionCategories as Record<string, string>)
         : {}
+    const actionLists = (item: unknown) =>
+      item && typeof item === 'object' && !Array.isArray(item)
+        ? Object.fromEntries(actionProfiles.map(({ id }) => [id, strings((item as Record<string, unknown>)[id])]))
+        : {}
+    layout.actionProfileAdditions.value = actionLists(value.actionProfileAdditions)
+    layout.actionProfileRemovals.value = actionLists(value.actionProfileRemovals)
     layout.metricOrder.value =
       value.metricOrder && typeof value.metricOrder === 'object' ? (value.metricOrder as Record<string, string[]>) : {}
     layout.hiddenMetrics.value =
@@ -104,6 +115,33 @@ export function useLayoutProfiles(
     localStorage.setItem(keys.active, 'default')
     applyLayout()
     message.value = t('Disposition par défaut restaurée.')
+  }
+  function resetAll() {
+    activeProfileId.value = 'default'
+    applyLayout()
+    profiles.value = profiles.value.map((profile) => ({
+      ...profile,
+      layout: {
+        widgetOrder: [...widgetIds],
+        hiddenWidgets: [],
+        actionOrder: [],
+        hiddenActions: [],
+        actionCategories: {},
+        actionProfileAdditions: {},
+        actionProfileRemovals: {},
+        collapsedCategories: [],
+        metricOrder: {},
+        hiddenMetrics: {},
+      },
+    }))
+    try {
+      localStorage.setItem(keys.active, 'default')
+      localStorage.setItem(keys.legacyLayout, JSON.stringify(currentLayout()))
+      save()
+      message.value = t('Toutes les dispositions ont été réinitialisées.')
+    } catch {
+      message.value = t('Impossible d’enregistrer la disposition dans ce navigateur.')
+    }
   }
   function select(id: string) {
     if (id === 'default') return resetToDefault()
@@ -167,6 +205,8 @@ export function useLayoutProfiles(
       layout.actionOrder,
       layout.hiddenActions,
       layout.actionCategories,
+      layout.actionProfileAdditions,
+      layout.actionProfileRemovals,
       layout.collapsedCategories,
       layout.metricOrder,
       layout.hiddenMetrics,
@@ -221,5 +261,6 @@ export function useLayoutProfiles(
     importFiles,
     deleteActive,
     resetToDefault,
+    resetAll,
   }
 }

@@ -7,7 +7,7 @@ TO DO :
 - profils pour la télémétrie
 - dans les actions mettre le bouton disabled si l'action est indisponible
 - mémoriser ip + passphrase
-- glisser déposer les actions sur les profils , permettre de supprimer une action d'un profil
+- permettre de supprimer / ajouter une action d'un profil
 - simplifier les actions , alterner on et off en fonction de l'état actuel ou le toggle
 - disabled les actions en fonction de l'état du joueur
 - 

@@ -16,8 +16,18 @@ const fullLabel = computed(() => (actionProfiles.debugMode ? `${label.value} (${
 const hidden = computed(() => layout.hiddenActions.includes(name.value))
 
 function trigger() {
-  gameActions.holdDurations[name.value] = 0
   gameActions.run(props.action)
+}
+
+function press(event: PointerEvent) {
+  if (!event.shiftKey) cardDrag.press(event, name.value, label.value)
+}
+
+function select(event: MouseEvent) {
+  if (!event.shiftKey || !layout.customizing || actionProfiles.debugMode) return
+  if ((event.target as Element).closest('button, input, label')) return
+  event.preventDefault()
+  board.toggleActionSelection(name.value)
 }
 </script>
 
@@ -27,11 +37,13 @@ function trigger() {
     :class="{
       editing: layout.customizing,
       hiddenItem: hidden,
+      'action-selected': board.selectedActions.includes(name),
       dragging: cardDrag.dragged === name,
       'drop-target': cardDrag.target === name,
     }"
     :data-action="name"
-    @pointerdown="cardDrag.press($event, name, label)"
+    @pointerdown="press"
+    @click="select"
     @dragstart.prevent
   >
     <div v-if="layout.customizing" class="edit-controls">
@@ -45,9 +57,17 @@ function trigger() {
         {{ t('Afficher') }}
       </label>
       <span class="spacer" />
+      <label v-if="!actionProfiles.debugMode" class="action-select">
+        <input
+          type="checkbox"
+          :checked="board.selectedActions.includes(name)"
+          :aria-label="t('Sélectionner {name}', { name: fullLabel })"
+          @change="board.toggleActionSelection(name)"
+        />
+      </label>
       <button
         type="button"
-        class="text-button"
+        class="text-button action-keyboard-control"
         :aria-label="t('Déplacer {name} avant', { name: fullLabel })"
         @click="board.moveBy(name, -1)"
       >
@@ -55,11 +75,20 @@ function trigger() {
       </button>
       <button
         type="button"
-        class="text-button"
+        class="text-button action-keyboard-control"
         :aria-label="t('Déplacer {name} après', { name: fullLabel })"
         @click="board.moveBy(name, 1)"
       >
         ↓
+      </button>
+      <button
+        v-if="!actionProfiles.debugMode"
+        type="button"
+        class="text-button action-keyboard-control"
+        :aria-label="t('Retirer {name} du profil', { name: fullLabel })"
+        @click="board.removeFromProfile(name)"
+      >
+        ×
       </button>
     </div>
 

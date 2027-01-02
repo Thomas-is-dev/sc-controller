@@ -1,44 +1,56 @@
 import { computed, onMounted, reactive, ref } from 'vue'
 import { actionProfiles, type ActionProfileId } from '../config/action-profiles'
+import { t } from '../i18n'
 
 const keys = {
   colors: 'action-profile-colors',
   order: 'action-profile-order',
   last: 'last-action-profile',
+  hidden: 'hidden-action-profiles',
 }
 
 const defaultOrder: ActionProfileId[] = actionProfiles.map((profile) => profile.id)
-
-function save(key: string, value: string) {
-  try {
-    localStorage.setItem(key, value)
-  } catch {
-    /* Storage unavailable: the value is only kept in memory. */
-  }
-}
+const defaultColors = () =>
+  Object.fromEntries(actionProfiles.map((profile) => [profile.id, profile.color])) as Record<ActionProfileId, string>
 
 /** Selected action profile, profile colors and order of the profile rail. */
 export function useActionProfiles() {
   const selected = ref<ActionProfileId>('pilot')
   const debugMode = ref(false)
   const order = ref([...defaultOrder])
-  const colors = ref(
-    Object.fromEntries(actionProfiles.map((profile) => [profile.id, profile.color])) as Record<ActionProfileId, string>,
+  const hidden = ref<ActionProfileId[]>([])
+  const message = ref('')
+  const colors = ref(defaultColors())
+  const ordered = computed(() =>
+    order.value.flatMap((id) =>
+      hidden.value.includes(id) ? [] : (actionProfiles.find((profile) => profile.id === id) ?? []),
+    ),
   )
-  const ordered = computed(() => order.value.flatMap((id) => actionProfiles.find((profile) => profile.id === id) ?? []))
+
+  function save(key: string, value: string) {
+    try {
+      localStorage.setItem(key, value)
+    } catch {
+      message.value = t('Impossible d’enregistrer les profils d’actions dans ce navigateur.')
+    }
+  }
 
   function select(id: ActionProfileId) {
+    if (!ordered.value.some((profile) => profile.id === id)) return
+    message.value = ''
     selected.value = id
     debugMode.value = false
     save(keys.last, id)
   }
 
   function setColor(id: ActionProfileId, color: string) {
+    message.value = ''
     colors.value = { ...colors.value, [id]: color }
     save(keys.colors, JSON.stringify(colors.value))
   }
 
   function setOrder(value: ActionProfileId[]) {
+    message.value = ''
     order.value = value
     save(keys.order, JSON.stringify(value))
   }
@@ -60,6 +72,42 @@ export function useActionProfiles() {
 
   const restoreOrder = () => setOrder([...defaultOrder])
 
+  function remove(id: ActionProfileId) {
+    const visible = ordered.value.map((profile) => profile.id)
+    const index = visible.indexOf(id)
+    if (index < 0 || visible.length <= 1) return
+    message.value = ''
+    hidden.value = [...hidden.value, id]
+    save(keys.hidden, JSON.stringify(hidden.value))
+    if (selected.value === id) {
+      selected.value = visible[index + 1] ?? visible[index - 1]!
+      save(keys.last, selected.value)
+    }
+  }
+
+  function restoreProfiles() {
+    message.value = ''
+    hidden.value = []
+    save(keys.hidden, JSON.stringify(hidden.value))
+  }
+
+  function resetAll() {
+    message.value = ''
+    colors.value = defaultColors()
+    order.value = [...defaultOrder]
+    hidden.value = []
+    selected.value = defaultOrder[0] ?? 'pilot'
+    debugMode.value = false
+    try {
+      localStorage.setItem(keys.colors, JSON.stringify(colors.value))
+      localStorage.setItem(keys.order, JSON.stringify(order.value))
+      localStorage.setItem(keys.hidden, JSON.stringify(hidden.value))
+      localStorage.setItem(keys.last, selected.value)
+    } catch {
+      message.value = t('Impossible d’enregistrer les profils d’actions dans ce navigateur.')
+    }
+  }
+
   onMounted(() => {
     try {
       const savedColors = JSON.parse(localStorage.getItem(keys.colors) || '{}')
@@ -80,12 +128,33 @@ export function useActionProfiles() {
         order.value = [...new Set([...valid, ...defaultOrder])]
       }
 
+      const savedHidden = JSON.parse(localStorage.getItem(keys.hidden) || '[]')
+      if (Array.isArray(savedHidden)) {
+        const valid = [...new Set(savedHidden.filter((id): id is ActionProfileId => defaultOrder.includes(id)))]
+        hidden.value = valid.length < defaultOrder.length ? valid : valid.filter((id) => id !== order.value[0])
+      }
+
       const last = localStorage.getItem(keys.last) as ActionProfileId
-      selected.value = defaultOrder.includes(last) ? last : order.value[0] || 'pilot'
+      selected.value = ordered.value.some((profile) => profile.id === last) ? last : (ordered.value[0]?.id ?? 'pilot')
     } catch {
       /* Unreadable preferences: keep the defaults. */
     }
   })
 
-  return reactive({ selected, debugMode, colors, ordered, select, setColor, reorder, snapshot, restoreOrder })
+  return reactive({
+    selected,
+    debugMode,
+    colors,
+    ordered,
+    hidden,
+    message,
+    select,
+    setColor,
+    reorder,
+    snapshot,
+    restoreOrder,
+    remove,
+    restoreProfiles,
+    resetAll,
+  })
 }

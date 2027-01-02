@@ -24,15 +24,17 @@ export function actionCategory(action, overrides) {
  * @param {Action} source
  * @param {Action} target
  * @param {CategoryOverrides} overrides
+ * @param {'before' | 'after'} [position]
  */
-export function moveAction(order, source, target, overrides) {
+export function moveAction(order, source, target, overrides, position) {
   const from = order.indexOf(source.actionName)
   const to = order.indexOf(target.actionName)
   if (from < 0 || to < 0 || from === to) return { order, overrides }
 
   const updated = [...order]
   updated.splice(from, 1)
-  updated.splice(to, 0, source.actionName)
+  const insertion = position ? updated.indexOf(target.actionName) + (position === 'after' ? 1 : 0) : to
+  updated.splice(insertion, 0, source.actionName)
 
   const category = actionCategory(target, overrides)
   const categories = { ...overrides }

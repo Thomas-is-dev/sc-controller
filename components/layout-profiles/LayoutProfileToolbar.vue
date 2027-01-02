@@ -6,9 +6,6 @@ defineProps<{
   profiles: { id: string; name: string }[]
   activeProfileId: string
   activeProfileName: string
-  wakeLockSupported: boolean
-  keepScreenAwake: boolean
-  wakeLockMessage: string
   profileMessage: string
 }>()
 
@@ -21,7 +18,6 @@ const emit = defineEmits<{
   create: [name: string]
   rename: [name: string]
   edit: []
-  'update:keepScreenAwake': [enabled: boolean]
 }>()
 </script>
 
@@ -40,15 +36,6 @@ const emit = defineEmits<{
       @delete="emit('delete')"
       @reset="emit('reset')"
     />
-    <label v-if="wakeLockSupported" class="checkbox">
-      <input
-        :checked="keepScreenAwake"
-        type="checkbox"
-        @change="emit('update:keepScreenAwake', ($event.target as HTMLInputElement).checked)"
-      />
-      {{ t('Garder l’écran actif') }}
-    </label>
-    <span v-if="wakeLockMessage" class="toolbar-message">{{ wakeLockMessage }}</span>
     <span v-if="profileMessage" class="toolbar-message" role="status">{{ profileMessage }}</span>
   </section>
 </template>

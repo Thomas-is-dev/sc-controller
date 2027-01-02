@@ -34,7 +34,11 @@ function createAppState() {
     },
   )
   const board = useActionBoard(layout, gameActions, actionProfiles)
-  const cardDrag = useCardDrag(board, { itemAttribute: 'data-action', resolveId: (id) => id })
+  const cardDrag = useCardDrag(board, {
+    itemAttribute: 'data-action',
+    resolveId: (id) => id,
+    dropZone: { selector: '[data-remove-action]', drop: board.removeDroppedActions },
+  })
   const wakeLock = reactive(useWakeLock())
 
   return reactive({ languageReady, connection, layout, actionProfiles, gameActions, board, cardDrag, wakeLock })
