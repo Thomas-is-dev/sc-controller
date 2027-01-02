@@ -19,7 +19,7 @@ LONG TIME DEV :
 - générer des url pour OBS avec la télémétrie
 
 BUGS :
-- Drag and drop dans actions dans un profil est toujours au 0 et la preview marche pas
+- Drag and drop des actions dans un profil est toujours au 0 et la preview marche pas
 - 
 
 https://loot-verse.com/map/data/world.json
